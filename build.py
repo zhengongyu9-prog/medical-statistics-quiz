@@ -12,6 +12,8 @@ import json
 import pathlib
 import sys
 
+import official as OFFICIAL_DATA
+
 HERE = pathlib.Path(__file__).resolve().parent
 DATA_DIR = HERE / "data"
 DEFAULT_TEMPLATE = pathlib.Path(
@@ -37,20 +39,43 @@ def build_data(chapters):
     subjective = []
     n = 0
     for idx, ch in enumerate(chapters, 1):
+        off = OFFICIAL_DATA.OFFICIAL[idx]
+        off_choices = off["choices"].split()
+        if len(off_choices) != len(ch["questions"]):
+            raise SystemExit(f"第 {idx} 章官方选择题答案数量与题库不符：{len(off_choices)} vs {len(ch['questions'])}")
+        if len(off["subjects"]) != len(ch["subjectives"]):
+            raise SystemExit(f"第 {idx} 章官方主观题答案数量与题库不符：{len(off['subjects'])} vs {len(ch['subjectives'])}")
+        fixes = OFFICIAL_DATA.FIXES.get(idx, {})
         questions = []
-        for q in ch["questions"]:
+        for j, q in enumerate(ch["questions"], 1):
             n += 1
             qtype = q.get("type", "single")
             if qtype not in ("single", "multi"):
                 qtype = "single"
-            questions.append({
+            answer = q["answer"]
+            explanation = q["explanation"]
+            fix = fixes.get(j)
+            if fix:
+                if "answer" in fix:
+                    answer = fix["answer"]
+                if "explanation" in fix:
+                    explanation = fix["explanation"]
+            official_ans = off_choices[j - 1]
+            # 官方答案与站内判分答案不一致时，必须有明确的勘误说明
+            if official_ans != answer and not (fix and fix.get("official_note")):
+                raise SystemExit(f"第 {idx} 章第 {j} 题官方答案 {official_ans} 与站内答案 {answer} 不一致且未标注说明")
+            item = {
                 "n": n,
                 "type": qtype,
                 "stem": q["stem"],
                 "options": {k: q["options"][k] for k in sorted(q["options"])},
-                "answer": q["answer"],
-                "explanation": q["explanation"],
-            })
+                "answer": answer,
+                "explanation": explanation,
+                "official": official_ans,
+            }
+            if fix and fix.get("official_note"):
+                item["officialNote"] = fix["official_note"]
+            questions.append(item)
         sets.append({
             "id": f"c{idx}",
             "paper": PAPER,
@@ -60,17 +85,22 @@ def build_data(chapters):
     obj_total = n
     short_nos, calc_nos = [], []
     for idx, ch in enumerate(chapters, 1):
-        for sub in ch["subjectives"]:
+        off_subs = OFFICIAL_DATA.OFFICIAL[idx]["subjects"]
+        for j, sub in enumerate(ch["subjectives"]):
             n += 1
             if sub.get("kind") == "简答题":
                 short_nos.append(n)
             else:
                 calc_nos.append(n)
+            oa = off_subs[j].strip()
+            if not oa:
+                raise SystemExit(f"第 {idx} 章第 {j + 1} 道主观题缺少官方参考答案")
             subjective.append({
                 "n": n,
                 "p": 2,
                 "s": sub["stem"],
                 "a": sub["answer"],
+                "oa": oa,
             })
     assert short_nos == list(range(obj_total + 1, 213 + 6)), short_nos
     assert calc_nos == list(range(219, 267)), calc_nos[:3]
@@ -119,8 +149,8 @@ REPLACEMENTS = [
     ("把诊断<br>刷成本能", "把统计学<br>刷成本能", 1),
     (
         "4755 道题、72 章全覆盖：客观题自动判分、简答题核对参考答案，错题本与背诵模式随时切换。",
-        "${TOTAL + SUBJECTIVE.length} 道题、15 章全覆盖：客观题（${cSingle} 单选 + ${cMulti} 多选）自动判分，"
-        "${SUBJECTIVE.length} 道简答与计算分析题对照参考答案，错题本与背诵模式随时切换。",
+        "${TOTAL + SUBJECTIVE.length} 道题、15 章全覆盖：每道题均配教材章末二维码官方答案，客观题（${cSingle} 单选 + ${cMulti} 多选）自动判分，"
+        "${SUBJECTIVE.length} 道简答与计算分析题可对照官方参考答案与详细解析，错题本与背诵模式随时切换。",
         1,
     ),
     ("<span>简答题 · 专项</span>", "<span>主观题 · 专项</span>", 1),
@@ -141,7 +171,7 @@ REPLACEMENTS = [
     ("诊断学_累积错题_", "医学统计学_累积错题_", 1),
     (
         "共 ${SUBJECTIVE.length} 道简答题，参考答案取自题库原文，点开即可对照。",
-        "共 ${SUBJECTIVE.length} 道主观题，参考答案按教材习题整理，点开即可对照。",
+        "共 ${SUBJECTIVE.length} 道主观题，官方参考答案来自教材各章末二维码，点开即可对照。",
         1,
     ),
     ("简答题 · ${subs.length}", "主观题 · ${subs.length}", 1),
@@ -180,6 +210,35 @@ REPLACEMENTS = [
         "练习模式选完即判题；模拟考试 90 分钟，单选 1 分、多选 2 分；背题模式直接看答案。",
         1,
     ),
+    (
+        ".subj-answer{background:var(--card2);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:14px;line-height:1.7;color:var(--sub)}",
+        ".subj-answer{background:var(--card2);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:14px;line-height:1.7;color:var(--sub)}\n"
+        ".subj-official{background:linear-gradient(135deg,rgba(74,68,230,.08),rgba(123,92,240,.06));border:1px solid rgba(74,68,230,.24);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:14px;line-height:1.75;color:var(--text)}\n"
+        ".subj-official .so-h{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14.5px;flex-wrap:wrap}\n"
+        ".subj-official .so-h span{margin-left:auto;font-size:11.5px;color:var(--sub);font-weight:500}\n"
+        ".subj-detail{margin-top:12px}\n"
+        ".subj-detail summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--primary);padding:8px 2px;user-select:none}\n"
+        ".subj-detail .subj-answer{margin-top:4px}\n"
+        ".official-line{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(74,68,230,.07);border:1px dashed rgba(74,68,230,.28);font-size:13px;line-height:1.65;color:var(--text)}\n"
+        ".official-line b{color:var(--primary);font-weight:800}\n"
+        ".official-warn{display:block;margin-top:3px;color:#b45309;font-size:12px;font-weight:600;line-height:1.6}\n"
+        "html[data-theme=\"dark\"] .subj-official{background:rgba(123,92,240,.14);border-color:rgba(123,92,240,.42)}\n"
+        "html[data-theme=\"dark\"] .official-line{background:rgba(123,92,240,.14);border-color:rgba(123,92,240,.4)}\n"
+        "html[data-theme=\"dark\"] .official-warn{color:#f0b429}",
+        1,
+    ),
+    (
+        "<div class=\"subj-answer\"><b style=\"color:var(--text)\">参考答案</b>${String(q.a||\"答案待补充。\").replace(/^【参考答案】/,\"\").split(\"\\n\").map(function(t){return '<p style=\"margin:7px 0 0\">'+esc(t)+'</p>';}).join(\"\")}<span style=\"display:block;margin-top:10px;font-size:12px;color:var(--sub)\">${q.of ? \"题库原文参考答案\" : \"题库原文参考答案\"}</span></div>",
+        "<div class=\"subj-official\"><div class=\"so-h\"><b>教材官方参考答案</b><span>教材章末二维码</span></div>${String(q.oa||\"官方答案待补充\").replace(/^【参考答案】/,\"\").split(\"\\n\").map(function(t){return '<p style=\"margin:7px 0 0\">'+esc(t)+'</p>';}).join(\"\")}</div>\n"
+        "    <details class=\"subj-detail\"><summary>查看站内详细解析（辅助理解）</summary><div class=\"subj-answer\">${String(q.a||\"答案待补充。\").replace(/^【参考答案】/,\"\").split(\"\\n\").map(function(t){return '<p style=\"margin:7px 0 0\">'+esc(t)+'</p>';}).join(\"\")}</div></details>",
+        1,
+    ),
+    ("含参考答案 · 点开可查看并标记掌握", "含官方参考答案 · 点开查看并标记掌握", 1),
+    (
+        "<div class=\"exp\"><b>解析：</b>${esc(q.explanation)}</div>`:''}",
+        "${officialHtml(q)}<div class=\"exp\"><b>解析：</b>${esc(q.explanation)}</div>`:''}",
+        3,
+    ),
 ]
 
 
@@ -203,6 +262,16 @@ def build(template_path, out_path):
     tail = src[i_store:]
     skel = prefix + mid + tail
     skel = apply_replacements(skel, REPLACEMENTS)
+    # 顶栏加“← 总站”入口，返回学习总站
+    if 'class="ghost-btn hub-btn"' not in skel:
+        skel = skel.replace(
+            ".ghost-btn:active{opacity:.7}",
+            ".ghost-btn:active{opacity:.7}\n.hub-btn{width:auto;flex:0 0 auto;padding:0 10px;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}",
+        )
+        skel = skel.replace(
+            '<button class="ghost-btn" id="headSearch" title="搜索题目">🔍</button>',
+            '<a class="ghost-btn hub-btn" href="https://zhengongyu9-prog.github.io/" title="返回学习总站" aria-label="返回学习总站">← 总站</a>\n      <button class="ghost-btn" id="headSearch" title="搜索题目">🔍</button>',
+        )
 
     for bad in ("诊断学", "4755", "DIAGNOSTICS", "zhenduan_quiz", "阿托品", "肝药酶"):
         if bad in skel:
@@ -219,6 +288,13 @@ def build(template_path, out_path):
 
     bank_json = dump_js({"sets": sets})
     subj_json = dump_js(subjective)
+    official_js = (
+        "function officialHtml(q){\n"
+        "  if(!q.official) return '';\n"
+        "  const diff = q.official !== q.answer;\n"
+        "  return `<div class=\"official-line\">📖 教材官方答案（章末二维码）：<b>${esc(q.official)}</b>${diff ? `<span class=\"official-warn\">${esc(q.officialNote||'与本站解析答案不同，请以官方答案为准')}</span>` : ''}</div>`;\n"
+        "}\n\n"
+    )
     html = (
         skel[:p]
         + "const BANK = "
@@ -227,7 +303,8 @@ def build(template_path, out_path):
         + skel[p:t]
         + "const SUBJECTIVE = "
         + subj_json
-        + ";\n\n"
+        + ";\n"
+        + official_js
         + skel[t:]
     )
 
