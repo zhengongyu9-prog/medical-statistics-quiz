@@ -262,16 +262,34 @@ def build(template_path, out_path):
     tail = src[i_store:]
     skel = prefix + mid + tail
     skel = apply_replacements(skel, REPLACEMENTS)
-    # 顶栏加“← 总站”入口，返回学习总站
-    if 'class="ghost-btn hub-btn"' not in skel:
+    # 独立站默认不含任何总站链接；只有从总站（?hub=1&back=...）进入时才显示“← 总站”
+    if '.hub-btn{' not in skel:
         skel = skel.replace(
             ".ghost-btn:active{opacity:.7}",
             ".ghost-btn:active{opacity:.7}\n.hub-btn{width:auto;flex:0 0 auto;padding:0 10px;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}",
         )
-        skel = skel.replace(
-            '<button class="ghost-btn" id="headSearch" title="搜索题目">🔍</button>',
-            '<a class="ghost-btn hub-btn" href="https://zhengongyu9-prog.github.io/" title="返回学习总站" aria-label="返回学习总站">← 总站</a>\n      <button class="ghost-btn" id="headSearch" title="搜索题目">🔍</button>',
-        )
+    hub_ctx_js = (
+        "<script>\n"
+        "(function(){\n"
+        "  try{\n"
+        "    var p=new URLSearchParams(location.search);\n"
+        "    if(p.get('hub')!=='1') return;\n"
+        "    var back=p.get('back')||'';\n"
+        "    if(!/^https:\\/\\/zhengongyu9-prog\\.github\\.io\\/[A-Za-z0-9_.\\/-]*$/.test(back)) return;\n"
+        "    var a=document.createElement('a');\n"
+        "    a.className='ghost-btn hub-btn';\n"
+        "    a.href=back;\n"
+        "    a.title='返回我的学习总站';\n"
+        "    a.setAttribute('aria-label','返回我的学习总站');\n"
+        "    a.textContent='← 总站';\n"
+        "    var s=document.getElementById('headSearch');\n"
+        "    if(s&&s.parentNode) s.parentNode.insertBefore(a,s);\n"
+        "  }catch(e){}\n"
+        "})();\n"
+        "</script>\n"
+    )
+    if skel.count("</body>") != 1:
+        raise SystemExit("骨架中 </body> 数量异常")
 
     for bad in ("诊断学", "4755", "DIAGNOSTICS", "zhenduan_quiz", "阿托品", "肝药酶"):
         if bad in skel:
@@ -307,6 +325,9 @@ def build(template_path, out_path):
         + official_js
         + skel[t:]
     )
+    if html.count("</body>") != 1:
+        raise SystemExit("输出页面 </body> 数量异常")
+    html = html.replace("</body>", hub_ctx_js + "</body>")
 
     out_path = pathlib.Path(out_path)
     out_path.write_text(html, encoding="utf-8", newline="\n")
