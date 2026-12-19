@@ -97,7 +97,12 @@ def apply_replacements(skel, replacements):
 
 
 REPLACEMENTS = [
-    ("<title>诊断学刷题</title>", "<title>医学统计学刷题</title>", 1),
+    (
+        "<title>诊断学刷题</title>",
+        "<title>医学统计学刷题</title>\n"
+        "<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b54e8'/%3E%3Cpath d='M8,50H56M11,50C21,50,24,16,32,16s11,34,21,34' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\">",
+        1,
+    ),
     (
         '<svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 8c-10 0-16 5-24 5S20 8 14 16C6 26 10 44 16 58c5 12 8 26 10 40 2 13 6 26 13 26 8 0 8-18 10-32 2-13 4-22 11-22s9 9 11 22c2 14 2 32 10 32 7 0 11-13 13-26 2-14 5-28 10-40 6-14 10-32 2-42-6-8-14-3-22-3s-14-5-24-5z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>',
         '<svg viewBox="0 0 120 140" aria-hidden="true"><path d="M12 116H108M16 116C36 116 42 30 60 30s24 86 44 86" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
