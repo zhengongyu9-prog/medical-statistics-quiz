@@ -205,6 +205,14 @@ html[data-theme="dark"] .stat-icon.p{background:rgba(167,139,250,.16)}
 .btn.primary{background:linear-gradient(135deg,#5b53ef,#7b5cf0);color:#fff;box-shadow:0 10px 22px rgba(91,83,239,.24)}
 .btn.small{flex:0 0 46px;font-size:18px}
 .btn:disabled{opacity:.45}
+#bExit{flex:0 0 auto;padding:0 11px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--primary-soft);color:var(--primary)}
+#bFinish{flex:0 0 auto;padding:0 14px;font-size:13.5px;white-space:nowrap}
+.finish-card{margin-top:14px;padding:15px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.finish-card b{display:block;font-size:15.5px;margin-bottom:4px}
+.finish-card .fc-sub{font-size:12.5px;color:var(--sub);line-height:1.6;margin-bottom:10px}
+.finish-card .btn{width:100%}
+@media(max-width:420px){.bottom-in{gap:6px;padding:0 10px}#bExit{padding:0 8px;font-size:12.5px}.btn.small{flex-basis:42px}#bFinish{padding:0 10px;font-size:13px}}
+
 
 /* ===== 弹层 ===== */
 .mask{position:fixed;inset:0;background:rgba(14,16,30,.46);backdrop-filter:blur(2px);z-index:40;display:none}
@@ -824,7 +832,7 @@ function renderQuiz(){
   const starred = !!qMarkMap(S.set,q)[q.n];
 
   topbar(set.paper+' · '+set.subject, {
-    back: ()=>{ clearInterval(S.timer); pushHist(); renderHome(); },
+    back: exitQuiz,
     star: ()=>{ const m=qMarkMap(S.set,q); m[q.n]?delete m[q.n]:m[q.n]=1; save(); renderQuiz(); toast(m[q.n]?'已收藏':'已取消收藏'); },
     starOn: starred
   });
@@ -885,11 +893,48 @@ function renderQuiz(){
     html += `<div class="hint">错题重做：答对后自动从错题本移除</div>`;
   }
 
+  const atLast = S.pos === total - 1;
+  const allGraded = S.mode!=='exam' && S.mode!=='recite' && S.list.every(x=>{ const rr=curRec()[x.n]; return rr && rr.ok!==null && rr.ok!==undefined; });
+  if(atLast && allGraded){
+    const doneList = S.list.map(x=>curRec()[x.n]);
+    const doneRight = doneList.filter(x=>x && x.ok).length;
+    html += `<div class="finish-card" id="finishCard"><b>本组题目已全部完成 🎉</b>
+      <div class="fc-sub">共 ${total} 题，答对 ${doneRight} 题${doneRight<total?`，答错 ${total-doneRight} 题`:''}。</div>
+      <button class="btn primary" id="bFinishHome">返回题库 · 换下一章</button></div>`;
+  }
+
   $('#main').innerHTML = html;
   document.querySelectorAll('[data-opt]').forEach(el=>el.onclick=()=>answer(el.dataset.opt));
   const bm=$('#btnMulti'); if(bm) bm.onclick=confirmMulti;
+  const bfh=$('#bFinishHome'); if(bfh) bfh.onclick=finishQuiz;
   renderBottom();
   window.scrollTo({top:0});
+}
+
+function exitQuiz(){
+  if(S.mode==='exam' && !S.submitted){
+    openSheet(`<div class="sheet-h"><h3>退出模拟考试？</h3><button class="icon-btn" id="shClose">✕</button></div>
+      <div style="padding:18px 16px 24px">
+        <div style="font-size:14.5px;line-height:1.7">退出后本次未交卷的模拟考试不会生成成绩，已作答记录仍会保留。</div>
+        <div style="display:flex;gap:10px;margin-top:18px">
+          <button class="btn" id="cStay">继续考试</button>
+          <button class="btn primary" id="cExit">退出考试</button></div>
+      </div>`, ()=>{
+        $('#cStay').onclick=closeSheet;
+        $('#cExit').onclick=()=>{ closeSheet(); returnToChapters(); };
+      });
+    return;
+  }
+  returnToChapters();
+}
+function returnToChapters(){
+  clearInterval(S.timer); S.timer=null; pushHist(); renderHome();
+  window.scrollTo({top:0});
+}
+function finishQuiz(){
+  clearInterval(S.timer); S.timer=null; pushHist(); renderHome();
+  window.scrollTo({top:0});
+  toast(S.mode==='wrong' ? '错题重做已结束，已返回题库' : '练习已结束，已返回题库');
 }
 
 function renderBottom(){
@@ -898,20 +943,27 @@ function renderBottom(){
   const bin=$('#bottomIn');
   if(S.mode==='exam' && !S.submitted){
     const answered = S.list.filter(q=>{const x=curRec()[q.n]; return x&&x.sel;}).length;
-    bin.innerHTML = `<button class="btn small" id="bPrev">‹</button>
+    bin.innerHTML = `<button class="btn small" id="bExit" title="返回章节列表" aria-label="返回章节列表">← 章节</button>
+      <button class="btn small" id="bPrev">‹</button>
       <button class="btn" id="bSheet">答题卡 ${answered}/${S.list.length}</button>
       <button class="btn small" id="bNext">›</button>
       <button class="btn primary" id="bSubmit" style="flex:0 0 88px">交卷</button>`;
+    $('#bExit').onclick=exitQuiz;
     $('#bPrev').onclick=()=>go(-1); $('#bNext').onclick=()=>go(1);
     $('#bSheet').onclick=openAnswerSheet; $('#bSubmit').onclick=()=>submitExam(false);
     return;
   }
-  bin.innerHTML = `<button class="btn small" id="bPrev">‹</button>
+  const atLast = S.pos >= S.list.length - 1;
+  bin.innerHTML = `<button class="btn small" id="bExit" title="返回章节列表" aria-label="返回章节列表">← 章节</button>
+    <button class="btn small" id="bPrev">‹</button>
     <button class="btn" id="bSheet">答题卡</button>
     <button class="btn small" id="bNote" title="写笔记">✎</button>
-    <button class="btn small" id="bNext">›</button>`;
-  $('#bPrev').onclick=()=>go(-1); $('#bNext').onclick=()=>go(1); $('#bSheet').onclick=openAnswerSheet;
+    ${atLast?'<button class="btn primary" id="bFinish">完成</button>':'<button class="btn small" id="bNext">›</button>'}`;
+  $('#bExit').onclick=exitQuiz;
+  $('#bPrev').onclick=()=>go(-1); $('#bSheet').onclick=openAnswerSheet;
   const _bn=$('#bNote'); if(_bn) _bn.onclick=()=>openNoteSheet(S.set,curQ().n);
+  const _bnx=$('#bNext'); if(_bnx) _bnx.onclick=()=>go(1);
+  const _bf=$('#bFinish'); if(_bf) _bf.onclick=finishQuiz;
 }
 
 function go(step){
