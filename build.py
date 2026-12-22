@@ -13,6 +13,7 @@ import pathlib
 import sys
 
 import official as OFFICIAL_DATA
+import tables as TABLE_DATA
 
 HERE = pathlib.Path(__file__).resolve().parent
 DATA_DIR = HERE / "data"
@@ -64,15 +65,18 @@ def build_data(chapters):
             # 官方答案与站内判分答案不一致时，必须有明确的勘误说明
             if official_ans != answer and not (fix and fix.get("official_note")):
                 raise SystemExit(f"第 {idx} 章第 {j} 题官方答案 {official_ans} 与站内答案 {answer} 不一致且未标注说明")
+            tab = TABLE_DATA.TABLES.get(("obj", idx, j), {})
             item = {
                 "n": n,
                 "type": qtype,
-                "stem": q["stem"],
+                "stem": tab.get("stem", q["stem"]),
                 "options": {k: q["options"][k] for k in sorted(q["options"])},
                 "answer": answer,
                 "explanation": explanation,
                 "official": official_ans,
             }
+            if tab.get("tables"):
+                item["tables"] = tab["tables"]
             if fix and fix.get("official_note"):
                 item["officialNote"] = fix["official_note"]
             questions.append(item)
@@ -95,13 +99,17 @@ def build_data(chapters):
             oa = off_subs[j].strip()
             if not oa:
                 raise SystemExit(f"第 {idx} 章第 {j + 1} 道主观题缺少官方参考答案")
-            subjective.append({
+            tab = TABLE_DATA.TABLES.get(("subj", idx, j + 1), {})
+            sub_item = {
                 "n": n,
                 "p": 2,
-                "s": sub["stem"],
+                "s": tab.get("stem", sub["stem"]),
                 "a": sub["answer"],
                 "oa": oa,
-            })
+            }
+            if tab.get("tables"):
+                sub_item["tables"] = tab["tables"]
+            subjective.append(sub_item)
     assert short_nos == list(range(obj_total + 1, 213 + 6)), short_nos
     assert calc_nos == list(range(219, 267)), calc_nos[:3]
     return sets, subjective, obj_total
@@ -239,6 +247,50 @@ REPLACEMENTS = [
         "${officialHtml(q)}<div class=\"exp\"><b>解析：</b>${esc(q.explanation)}</div>`:''}",
         3,
     ),
+    (
+        ".subj-detail .subj-answer{margin-top:4px}\n",
+        ".subj-detail .subj-answer{margin-top:4px}\n"
+        ".tbl-block{margin-top:14px}\n"
+        ".tbl-cap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:var(--text);margin:0 2px 7px;line-height:1.5}\n"
+        ".tbl-unit{font-size:12px;font-weight:500;color:var(--sub);margin-left:auto;white-space:nowrap}\n"
+        ".tbl-hint{font-size:11.5px;color:var(--sub);text-align:right;margin:-2px 2px 5px;line-height:1.4}\n"
+        ".tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);-webkit-overflow-scrolling:touch}\n"
+        ".tbl-wrap.tbl-tall{max-height:460px}\n"
+        ".tbl{border-collapse:collapse;width:100%;min-width:max-content;font-size:12.5px;line-height:1.5;color:var(--text)}\n"
+        ".tbl th{background:var(--primary-soft);color:var(--text);font-weight:700;padding:8px 10px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}\n"
+        ".tbl td{padding:7px 10px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}\n"
+        ".tbl tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--primary-soft) 32%,transparent)}\n"
+        ".tbl tr:last-child td{border-bottom:none}\n"
+        ".tbl td.rowh{font-weight:600;text-align:left;position:sticky;left:0;background:var(--card);z-index:1}\n"
+        ".tbl tbody tr:nth-child(even) td.rowh{background:color-mix(in srgb,var(--primary-soft) 32%,var(--card))}\n"
+        ".tbl-note{font-size:12px;color:var(--sub);margin:6px 2px 0;line-height:1.55}\n",
+        1,
+    ),
+    (
+        '<div class="stem">${esc(q.stem)}</div>',
+        '<div class="stem">${esc(q.stem)}${tablesHtml(q.tables)}</div>',
+        2,
+    ),
+    (
+        '<div class="sq">${esc(x.s)}</div>',
+        '<div class="sq">${esc(x.s)}${x.tables&&x.tables.length?\' <span style="color:var(--primary);font-weight:600">[含数据表]\':\'\'}</div>',
+        1,
+    ),
+    (
+        '<div style="font-size:16.5px;line-height:1.7;margin-top:10px;white-space:pre-wrap">${esc(q.s)}</div>',
+        '<div style="font-size:16.5px;line-height:1.7;margin-top:10px;white-space:pre-wrap">${esc(q.s)}</div>${tablesHtml(q.tables)}',
+        1,
+    ),
+    (
+        "if(kw && !toks.every(t=>(q.stem.includes(t) || Object.values(q.options).some(v=>String(v).includes(t)) || String(q.explanation||'').includes(t) || noteOf(s.id,q.n).includes(t)))) return;",
+        "if(kw && !toks.every(t=>(q.stem.includes(t) || Object.values(q.options).some(v=>String(v).includes(t)) || String(q.explanation||'').includes(t) || noteOf(s.id,q.n).includes(t) || tablesText(q.tables).includes(t)))) return;",
+        1,
+    ),
+    (
+        "if(kw && !toks.every(t=>(x.s.includes(t) || String(x.a).includes(t)))) return;",
+        "if(kw && !toks.every(t=>(x.s.includes(t) || String(x.a).includes(t) || tablesText(x.tables).includes(t)))) return;",
+        1,
+    ),
 ]
 
 
@@ -311,7 +363,22 @@ def build(template_path, out_path):
         "  if(!q.official) return '';\n"
         "  const diff = q.official !== q.answer;\n"
         "  return `<div class=\"official-line\">📖 教材官方答案（章末二维码）：<b>${esc(q.official)}</b>${diff ? `<span class=\"official-warn\">${esc(q.officialNote||'与本站解析答案不同，请以官方答案为准')}</span>` : ''}</div>`;\n"
-        "}\n\n"
+        "}\n"
+        "function tableHtml(t){\n"
+        "  const hs=t.headers||[], rows=t.rows||[];\n"
+        "  let h='<div class=\"tbl-block\">';\n"
+        "  if(t.title||t.unit){h+='<div class=\"tbl-cap\"><span>'+esc(t.title||'')+'</span>'+(t.unit?'<span class=\"tbl-unit\">单位：'+esc(t.unit)+'</span>':'')+'</div>';}\n"
+        "  if(hs.length>5) h+='<div class=\"tbl-hint\">左右滑动查看完整表格</div>';\n"
+        "  h+='<div class=\"tbl-wrap'+(rows.length>18?' tbl-tall':'')+'\"><table class=\"tbl\"><thead><tr>';\n"
+        "  hs.forEach(c=>{h+='<th>'+esc(c)+'</th>';});\n"
+        "  h+='</tr></thead><tbody>';\n"
+        "  rows.forEach(r=>{h+='<tr>';r.forEach((c,i)=>{h+='<td'+(i===0?' class=\"rowh\"':'')+'>'+esc(String(c))+'</td>';});h+='</tr>';});\n"
+        "  h+='</tbody></table></div>';\n"
+        "  if(t.note) h+='<div class=\"tbl-note\">'+esc(t.note)+'</div>';\n"
+        "  return h+'</div>';\n"
+        "}\n"
+        "function tablesHtml(ts){ return (ts||[]).map(tableHtml).join(''); }\n"
+        "function tablesText(ts){ return (ts||[]).map(t=>[t.title||'',t.unit||'',(t.headers||[]).join(' '),(t.rows||[]).map(r=>r.join(' ')).join(' '),t.note||''].join(' ')).join(' '); }\n\n"
     )
     html = (
         skel[:p]
