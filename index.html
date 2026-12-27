@@ -486,7 +486,7 @@ function tablesText(ts){ return (ts||[]).map(t=>[t.title||'',t.unit||'',(t.heade
 
 /* ---------- 存储 ---------- */
 function defaults(){
-  return {v:3, records:{}, wrong:{}, errs:{}, marks:{}, daily:{}, last:{}, hist:[], settings:{theme:'auto', font:16, goal:30}, exam:{}, subjective:{}, review:{}, notes:{}};
+  return {v:3, records:{}, wrong:{}, errs:{}, marks:{}, daily:{}, last:{}, hist:[], settings:{theme:'auto', font:16, goal:30}, exam:{}, subjective:{}, review:{}, notes:{}, times:{}};
 }
 function load(){
   try{
@@ -525,6 +525,7 @@ function load(){
 }
 let store = load();
 function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(store)); }catch(e){} }
+function stamp(kind,key,t){ const m=store.times||(store.times={}); m[kind+'|'+key]=(t||Date.now()); }
 function getSet(id){
   if(VSET_TMP && VSET_TMP.id===id) return VSET_TMP;
   return BANK.sets.find(s=>s.id===id) || VSETS.find(s=>s.id===id) || BANK.sets.find(s=>s.id===(QOWNER[id]||''));
@@ -548,10 +549,8 @@ function curRec(){
   return recs(S.set);
 }
 /* 收藏也归到题目所属章节，避免题型专项里收藏的题在收藏本里丢失 */
-function qMarkMap(setId,q){
-  const sid = String(setId).slice(0,2)==='__' ? (QOWNER[q.n]||setId) : setId;
-  return marks(sid);
-}
+function qMarkKey(setId,q){ return String(setId).slice(0,2)==='__' ? (QOWNER[q.n]||setId) : setId; }
+function qMarkMap(setId,q){ return marks(qMarkKey(setId,q)); }
 function wrongs(id){ return store.wrong[id] || (store.wrong[id]={}); }
 function marks(id){ return store.marks[id] || (store.marks[id]={}); }
 function todayKey(d){ d=d||new Date(); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
@@ -933,7 +932,7 @@ function renderQuiz(){
 
   topbar(S.scopeTitle || (set.paper+' · '+set.subject), {
     back: exitQuiz,
-    star: ()=>{ const m=qMarkMap(S.set,q); m[q.n]?delete m[q.n]:m[q.n]=1; save(); renderQuiz(); toast(m[q.n]?'已收藏':'已取消收藏'); },
+    star: ()=>{ const m=qMarkMap(S.set,q); m[q.n]?delete m[q.n]:m[q.n]=1; stamp('mark', qMarkKey(S.set,q)+':'+q.n); save(); renderQuiz(); toast(m[q.n]?'已收藏':'已取消收藏'); },
     starOn: starred
   });
 
@@ -1085,19 +1084,19 @@ function answer(val){
     const prev=(r&&Array.isArray(r.sel))?r.sel.slice():[];
     const i=prev.indexOf(val); if(i>=0) prev.splice(i,1); else prev.push(val);
     prev.sort();
-    curRec()[q.n]={sel:prev, ok:null};
+    curRec()[q.n]={sel:prev, ok:null, t:Date.now()};
     save(); renderQuiz(); return;
   }
   if(q.type==='multi' && S.mode==='exam'){
     const prev=(r&&Array.isArray(r.sel))?r.sel.slice():[];
     const i=prev.indexOf(val); if(i>=0) prev.splice(i,1); else prev.push(val);
     prev.sort();
-    curRec()[q.n]={sel:prev, ok:null};
+    curRec()[q.n]={sel:prev, ok:null, t:Date.now()};
     save(); renderQuiz(); return;
   }
 
   const ok = judge(q,val);
-  curRec()[q.n]={sel:val, ok: S.mode==='exam'? null : ok};
+  curRec()[q.n]={sel:val, ok: S.mode==='exam'? null : ok, t:Date.now()};
   if(S.mode!=='exam') rvBump(S.set,q.n,ok);
   if(S.mode!=='exam'){
     bumpDaily(ok);
@@ -1111,7 +1110,7 @@ function confirmMulti(){
   const q=curQ(); const r=curRec()[q.n];
   if(!r||!Array.isArray(r.sel)||!r.sel.length) return;
   const ok=judge(q,r.sel);
-  r.ok = S.mode==='exam'? null : ok;
+  r.ok = S.mode==='exam'? null : ok; r.t=Date.now();
   if(S.mode!=='exam'){ bumpDaily(ok); rvBump(S.set,q.n,ok); if(!ok) addWrong(S.set,q.n); else if(S.fromWrong) removeWrong(S.set,q.n); }
   save(); renderQuiz();
   if(S.mode!=='exam' && ok && S.pos<S.list.length-1){ setTimeout(()=>{ if(S.view==='quiz') go(1); }, 620); }
@@ -1127,11 +1126,11 @@ function bumpDaily(ok){
 }
 function addWrong(sid,n){
   if(String(sid).slice(0,2)==='__') sid = QOWNER[n] || sid;
-  (store.wrong[sid]=store.wrong[sid]||{})[n]=1;
+  (store.wrong[sid]=store.wrong[sid]||{})[n]=1; stamp('wrong', sid+':'+n);
   const e=(store.errs[sid]=store.errs[sid]||{});
-  e[n]=(e[n]||0)+1;
+  e[n]=(e[n]||0)+1; stamp('errs', sid+':'+n);
 }
-function removeWrong(sid,n){ if(String(sid).slice(0,2)==='__') sid = QOWNER[n] || sid; const w=store.wrong[sid]; if(w) delete w[n]; }
+function removeWrong(sid,n){ if(String(sid).slice(0,2)==='__') sid = QOWNER[n] || sid; const w=store.wrong[sid]; if(w) delete w[n]; stamp('wrong', sid+':'+n); }
 
 /* ---------- 练习记录 ---------- */
 const MODENAME={practice:'练习',exam:'模拟考试',recite:'背题',random:'随机练习',wrong:'错题重做'};
@@ -1226,7 +1225,7 @@ function doSubmit(){
     if(x && x.sel){
       const ok=judge(q,x.sel);
       const was = x.ok;
-      x.ok = ok;
+      x.ok = ok; x.t = Date.now();
       if(was===null || was===undefined){ bumpDaily(ok); ok?removeWrong(S.set,q.n):addWrong(S.set,q.n); }
     } else if(!x){
       // 未作答不计
@@ -1667,7 +1666,7 @@ function renderMe(){
     </div>
     <div class="list"><div class="list-h">数据</div>
       <div class="row" id="expAll"><div class="l">导出全部进度（JSON 备份）</div><div class="r">含错题 · 笔记 · 复习 ›</div></div>
-      <div class="row" id="impAll"><div class="l">导入进度（换设备恢复）</div><div class="r">会覆盖当前进度 ›</div></div>
+      <div class="row" id="impAll"><div class="l">导入进度（按时间合并）</div><div class="r">对比本机 · 取较新 ›</div></div>
       <div class="row" id="expErr"><div class="l">导出累积错题（Excel/CSV）</div><div class="r">${Object.values(store.errs||{}).reduce((a,m)=>a+Object.keys(m).length,0)} 题 ›</div></div>
       <div class="row" id="clearHist"><div class="l" style="color:var(--red)">清空练习记录</div><div class="r">›</div></div>
       <div class="row" id="clearWrong"><div class="l" style="color:var(--red)">清空待消除错题</div><div class="r">›</div></div>
@@ -1681,7 +1680,7 @@ function renderMe(){
   document.querySelectorAll('#main [data-theme]').forEach(b=>b.onclick=()=>{ st.theme=b.dataset.theme; save(); applyTheme(); renderMe(); });
   document.querySelectorAll('#main [data-font]').forEach(b=>b.onclick=()=>{ st.font=+b.dataset.font; save(); applyTheme(); renderMe(); });
   document.querySelectorAll('#main [data-goal]').forEach(b=>b.onclick=()=>{
-    st.goal=Math.max(10, Math.min(200, st.goal + (+b.dataset.goal))); save(); renderMe(); });
+    st.goal=Math.max(10, Math.min(200, st.goal + (+b.dataset.goal))); stamp('goal', ''); save(); renderMe(); });
   $('#expAll').onclick=exportProgress;
   $('#impAll').onclick=importProgress;
   $('#expErr').onclick=()=>{
@@ -1823,6 +1822,7 @@ function openSubjective(n, ids){
   $('#subjMark').onclick=()=>{
     const mm=subjStore();
     if(mm[n]&&mm[n].done) delete mm[n].done; else (mm[n]=mm[n]||{}).done=true;
+    stamp('subj', String(n));
     save();
     openSubjective(n, arr);
   };
@@ -1968,10 +1968,10 @@ function rvBump(sid,n,ok){
   if(ok){
     if(!e) return;
     const st=(e.s||0)+1;
-    if(st>RV_DAYS.length){ delete m[k]; return; }
-    m[k]={s:st, d:addDays(RV_DAYS[st-1])};
+    if(st>RV_DAYS.length){ delete m[k]; stamp('rev', k); return; }
+    m[k]={s:st, d:addDays(RV_DAYS[st-1])}; stamp('rev', k);
   } else {
-    m[k]={s:e?(e.s||0):0, d:todayKey()};
+    m[k]={s:e?(e.s||0):0, d:todayKey()}; stamp('rev', k);
   }
 }
 function rvDueCount(){
@@ -2119,11 +2119,11 @@ function openNoteSheet(sid,n){
       const back=()=>{ if(S.view==='quiz') renderQuiz(); else if(S.view==='notes') renderNotes(); };
       $('#noteSave').onclick=()=>{
         const v=$('#noteTa').value.trim(), m=noteStore(), k=rvKey(own,n);
-        if(v) m[k]=v; else delete m[k];
+        if(v) m[k]=v; else delete m[k]; stamp('note', k);
         save(); closeSheet(); toast(v?'笔记已保存':'笔记已删除'); back();
       };
       $('#noteDel').onclick=()=>{
-        const m=noteStore(); delete m[rvKey(own,n)];
+        const m=noteStore(); delete m[rvKey(own,n)]; stamp('note', rvKey(own,n));
         save(); closeSheet(); toast('笔记已删除'); back();
       };
     });
@@ -2169,7 +2169,7 @@ function renderNotes(){
   });
   document.querySelectorAll('[data-ndel]').forEach(b=>b.onclick=()=>{
     const p=b.dataset.ndel.split(':'), m=noteStore();
-    delete m[rvKey(p[0],p[1])]; save(); toast('已删除笔记'); renderNotes();
+    delete m[rvKey(p[0],p[1])]; stamp('note', rvKey(p[0],p[1])); save(); toast('已删除笔记'); renderNotes();
   });
   $('#nTrain').onclick=()=>{
     const om={}; arr.forEach(x=>{ om[x.q.n]=x.sid; });
@@ -2291,6 +2291,191 @@ function exportProgress(){
     toast('已导出进度备份');
   }catch(e){ toast('当前浏览器不支持导出'); }
 }
+/* ---------- 进度导入：与本机进度对比合并（同一项以时间较晚的为准） ---------- */
+function _pClone(o){ try{ return JSON.parse(JSON.stringify(o)); }catch(e){ return {}; } }
+function _pFlat(o){
+  const m={}; o=o||{};
+  Object.keys(o).forEach(sid=>{ const g=o[sid]||{}; Object.keys(g).forEach(n=>{ m[sid+':'+n]=g[n]; }); });
+  return m;
+}
+function _pUnflat(m){
+  const o={};
+  Object.keys(m).forEach(k=>{ const i=k.indexOf(':'); if(i<0) return; const sid=k.slice(0,i), n=k.slice(i+1); (o[sid]=o[sid]||{})[n]=m[k]; });
+  return o;
+}
+function _pTimes(S,kind){
+  const out={}, t=(S&&S.times)||{}, pre=kind+'|';
+  Object.keys(t).forEach(k=>{ if(k.indexOf(pre)===0 && typeof t[k]==='number' && t[k]>0) out[k.slice(pre.length)]=t[k]; });
+  return out;
+}
+function _pBase(S){
+  let m=0; S=S||{};
+  (S.hist||[]).forEach(h=>{ if(h && typeof h.t==='number' && h.t>m) m=h.t; });
+  const dk=Object.keys(S.daily||{}).sort();
+  if(dk.length){ const t=Date.parse(dk[dk.length-1]+'T23:59:59'); if(!isNaN(t) && t>m) m=t; }
+  return m;
+}
+function _pRecCount(S){
+  let n=0; const r=(S&&S.records)||{};
+  Object.keys(r).forEach(sid=>{ Object.keys(r[sid]||{}).forEach(k=>{ const x=r[sid][k]; if(x && x.ok!==null && x.ok!==undefined) n++; }); });
+  return n;
+}
+function _pFmt(t){
+  if(!t) return '未注明';
+  const d=new Date(t), p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+/* 通用规则：两边都有的 key，以时间较晚的一方为准；只有一边有的直接补上；
+   一方已取消/删除（删除时间比另一方更晚）时，以删除为准 */
+function _pLww(aMap,bMap,aTimes,bTimes,baseA,baseB){
+  const vals={}, times={}, st={add:0,upd:0,keep:0,del:0,winB:0,winA:0};
+  const keys={};
+  Object.keys(aMap).forEach(k=>{ keys[k]=1; }); Object.keys(bMap).forEach(k=>{ keys[k]=1; });
+  Object.keys(aTimes).forEach(k=>{ keys[k]=1; }); Object.keys(bTimes).forEach(k=>{ keys[k]=1; });
+  Object.keys(keys).forEach(k=>{
+    const ha=Object.prototype.hasOwnProperty.call(aMap,k), hb=Object.prototype.hasOwnProperty.call(bMap,k);
+    const ta=Object.prototype.hasOwnProperty.call(aTimes,k)?aTimes[k]:(ha?baseA:-1);
+    const tb=Object.prototype.hasOwnProperty.call(bTimes,k)?bTimes[k]:(hb?baseB:-1);
+    if(ha&&hb){
+      if(tb>ta){ vals[k]=bMap[k]; times[k]=tb; st.upd++; st.winB++; }
+      else { vals[k]=aMap[k]; times[k]=ta; st.keep++; st.winA++; }
+    } else if(ha&&!hb){
+      if(tb>ta){ times[k]=tb; st.del++; }
+      else { vals[k]=aMap[k]; times[k]=ta; st.keep++; }
+    } else if(!ha&&hb){
+      if(ta>tb){ times[k]=ta; }
+      else { vals[k]=bMap[k]; times[k]=tb; st.add++; }
+    } else {
+      const tt=Math.max(ta,tb); if(tt>0) times[k]=tt;
+    }
+  });
+  return {vals:vals, times:times, st:st};
+}
+/* 做题记录：两边都做过同一题时按做的时间取较晚一次；一边已判分、一边还没确认时取已判分的 */
+function _pMergeRecs(a,b,baseA,baseB){
+  const out={}, st={add:0,upd:0,keep:0,del:0,winB:0,winA:0};
+  a=a||{}; b=b||{};
+  const sids={}; Object.keys(a).forEach(s=>{ sids[s]=1; }); Object.keys(b).forEach(s=>{ sids[s]=1; });
+  Object.keys(sids).forEach(sid=>{
+    const ga=a[sid]||{}, gb=b[sid]||{}, ns={};
+    Object.keys(ga).forEach(n=>{ ns[n]=1; }); Object.keys(gb).forEach(n=>{ ns[n]=1; });
+    Object.keys(ns).forEach(n=>{
+      const A=ga[n], B=gb[n];
+      if(A==null && B==null) return;
+      const ta=(A && typeof A.t==='number' && A.t>0) ? A.t : baseA;
+      const tb=(B && typeof B.t==='number' && B.t>0) ? B.t : baseB;
+      if(A==null){ const c=Object.assign({},B); c.t=tb; (out[sid]=out[sid]||{})[n]=c; st.add++; return; }
+      if(B==null){ const c=Object.assign({},A); c.t=ta; (out[sid]=out[sid]||{})[n]=c; st.keep++; return; }
+      const ca=A.ok===true||A.ok===false, cb=B.ok===true||B.ok===false;
+      let takeB;
+      if(ca!==cb) takeB=cb; else takeB=tb>ta;
+      if(takeB){ const c=Object.assign({},B); c.t=tb; (out[sid]=out[sid]||{})[n]=c; st.upd++; st.winB++; }
+      else { const c=Object.assign({},A); c.t=ta; (out[sid]=out[sid]||{})[n]=c; st.keep++; st.winA++; }
+    });
+  });
+  return {out:out, st:st};
+}
+function _pMerge(cur, inc, impT){
+  const out=_pClone(cur);
+  const baseA=_pBase(cur), baseB=Math.max(_pBase(inc), +impT||0);
+  out.times=Object.assign({}, (cur&&cur.times)||{});
+  function putTimes(kind,times){
+    const pre=kind+'|', t=out.times;
+    Object.keys(t).forEach(k=>{ if(k.indexOf(pre)===0) delete t[k]; });
+    Object.keys(times).forEach(k=>{ t[pre+k]=times[k]; });
+  }
+  const rr=_pMergeRecs(cur.records, inc.records, baseA, baseB);
+  out.records=rr.out;
+  const w=_pLww(_pFlat(cur.wrong), _pFlat(inc.wrong), _pTimes(cur,'wrong'), _pTimes(inc,'wrong'), baseA, baseB);
+  out.wrong=_pUnflat(w.vals); putTimes('wrong', w.times);
+  const e=_pLww(_pFlat(cur.errs), _pFlat(inc.errs), _pTimes(cur,'errs'), _pTimes(inc,'errs'), baseA, baseB);
+  out.errs=_pUnflat(e.vals); putTimes('errs', e.times);
+  const mk=_pLww(_pFlat(cur.marks), _pFlat(inc.marks), _pTimes(cur,'mark'), _pTimes(inc,'mark'), baseA, baseB);
+  out.marks=_pUnflat(mk.vals); putTimes('mark', mk.times);
+  const nt=_pLww(Object.assign({},cur.notes||{}), Object.assign({},inc.notes||{}), _pTimes(cur,'note'), _pTimes(inc,'note'), baseA, baseB);
+  out.notes=nt.vals; putTimes('note', nt.times);
+  const rv=_pLww(Object.assign({},cur.review||{}), Object.assign({},inc.review||{}), _pTimes(cur,'rev'), _pTimes(inc,'rev'), baseA, baseB);
+  out.review=rv.vals; putTimes('rev', rv.times);
+  const sb=_pLww(Object.assign({},cur.subjective||{}), Object.assign({},inc.subjective||{}), _pTimes(cur,'subj'), _pTimes(inc,'subj'), baseA, baseB);
+  out.subjective=sb.vals; putTimes('subj', sb.times);
+  /* 每日刷题量：同一天取题量较大的一份（重复导入不会翻倍） */
+  const dd=Object.assign({}, cur.daily||{});
+  Object.keys(inc.daily||{}).forEach(k=>{
+    const A=dd[k], B=inc.daily[k]||{};
+    if(!A){ dd[k]=Object.assign({},B); return; }
+    const aq=+A.q||0, bq=+B.q||0;
+    if(bq>aq || (bq===aq && (+B.c||0)>(+A.c||0))) dd[k]=Object.assign({},B);
+  });
+  out.daily=dd;
+  /* 练习记录：并集去重，按时间倒序 */
+  const seen={}, hs=[];
+  (cur.hist||[]).concat(inc.hist||[]).forEach(h=>{
+    if(!h) return;
+    const k=[h.t||0, h.mode||'', h.paper||'', h.subject||'', h.total||0, h.answered||0, h.correct||0, h.score||0].join('§');
+    if(seen[k]) return; seen[k]=1; hs.push(h);
+  });
+  hs.sort((x,y)=>(+y.t||0)-(+x.t||0));
+  out.hist=hs;
+  /* 目标：取较晚修改的一份；两边都没有时间时，本机是默认 30 题且备份自定义过则采用备份 */
+  out.settings=Object.assign({}, cur.settings||{});
+  const ga=(cur.settings||{}).goal, gb=(inc.settings||{}).goal;
+  const gta=+((cur.times||{})['goal|'])||0, gtb=+((inc.times||{})['goal|'])||0;
+  if(typeof gb==='number'){
+    if(gtb>gta) out.settings.goal=gb;
+    else if(!gta && !gtb && (ga==null||ga===30) && gb!==30) out.settings.goal=gb;
+  }
+  if(gtb>gta) out.times['goal|']=gtb;
+  /* 上次位置：本机有的保留，本机没有的用备份补上 */
+  out.last=Object.assign({}, cur.last||{});
+  Object.keys(inc.last||{}).forEach(k=>{ if(!(k in out.last)) out.last[k]=inc.last[k]; });
+  out.v=cur.v||3;
+  /* 对比统计（给预览用） */
+  const cm=o=>Object.keys(o||{}).length;
+  const cd=o=>Object.keys(o||{}).filter(k=>o[k]&&o[k].done).length;
+  const rows=[
+    {name:'已做题目', a:_pRecCount(cur), b:_pRecCount(inc), m:_pRecCount(out)},
+    {name:'待消除错题', a:cm(_pFlat(cur.wrong)), b:cm(_pFlat(inc.wrong)), m:cm(_pFlat(out.wrong))},
+    {name:'累积错题', a:cm(_pFlat(cur.errs)), b:cm(_pFlat(inc.errs)), m:cm(_pFlat(out.errs))},
+    {name:'收藏', a:cm(_pFlat(cur.marks)), b:cm(_pFlat(inc.marks)), m:cm(_pFlat(out.marks))},
+    {name:'笔记', a:cm(cur.notes), b:cm(inc.notes), m:cm(out.notes)},
+    {name:'复习队列', a:cm(cur.review), b:cm(inc.review), m:cm(out.review)},
+    {name:'主观题已掌握', a:cd(cur.subjective), b:cd(inc.subjective), m:cd(out.subjective)},
+    {name:'练习记录', a:(cur.hist||[]).length, b:(inc.hist||[]).length, m:(out.hist||[]).length}
+  ];
+  const kinds=[rr.st,w.st,e.st,mk.st,nt.st,rv.st,sb.st];
+  const sum=f=>kinds.reduce((a,s)=>a+(s[f]||0),0);
+  const anyRecT=Object.keys(inc.records||{}).some(sid=>Object.keys(inc.records[sid]||{}).some(n=>inc.records[sid][n] && inc.records[sid][n].t>0));
+  return {store:out, stats:{rows:rows, winA:sum('winA'), winB:sum('winB'), add:sum('add'), del:sum('del'), ovTotal:sum('winA')+sum('winB'),
+    legacy: !(anyRecT || (inc.times && Object.keys(inc.times).length))}};
+}
+function _pShowPreview(inc, meta){
+  const plan=_pMerge(store, inc, meta.t), st=plan.stats;
+  const rows=st.rows.map(r=>'<tr><td style="padding:5px 0">'+r.name+'</td><td style="text-align:right">'+r.a+'</td><td style="text-align:right">'+r.b+'</td><td style="text-align:right;font-weight:700">'+r.m+'</td></tr>').join('');
+  const note=st.legacy
+    ? '这份备份由旧版导出，没有逐题时间：没有时间的记录按备份导出时间与本机最后一次练习时间比较先后。'
+    : '同一项两边都有时，以时间较晚的一方为准；只在一方出现的会自动补齐。';
+  openSheet('<div class="sheet-h"><h3>导入进度 · 对比合并</h3><button class="icon-btn" id="shClose">✕</button></div>'+
+    '<div style="overflow:auto;padding:12px 18px 22px">'+
+      '<div style="font-size:12.5px;color:var(--sub);line-height:1.8">备份文件：'+esc(meta.name)+'<br>导出时间：'+_pFmt(meta.t)+'</div>'+
+      '<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:13px">'+
+        '<thead><tr style="color:var(--sub);font-size:12px"><th style="text-align:left;padding:6px 0;font-weight:600">项目</th><th style="text-align:right;font-weight:600">本机</th><th style="text-align:right;font-weight:600">备份</th><th style="text-align:right;font-weight:600">合并后</th></tr></thead>'+
+        '<tbody>'+rows+'</tbody>'+
+      '</table>'+
+      '<div style="font-size:12px;color:var(--sub);line-height:1.75;margin-top:10px">重叠 '+st.ovTotal+' 项：备份较新采用 <b>'+st.winB+'</b> 项，本机较新保留 <b>'+st.winA+'</b> 项；备份补齐新增 <b>'+st.add+'</b> 项'+(st.del?('；按备份较新的记录移除 '+st.del+' 项'):'')+'。<br>'+note+'</div>'+
+      '<div style="display:flex;gap:10px;margin-top:16px">'+
+        '<button class="btn" id="pImpCancel">取消</button>'+
+        '<button class="btn primary" id="pImpOk">按时间合并导入</button>'+
+      '</div>'+
+    '</div>', ()=>{
+      $('#pImpCancel').onclick=closeSheet;
+      $('#pImpOk').onclick=()=>{
+        const r=_pMerge(store, inc, meta.t);
+        store=r.store; save(); closeSheet();
+        toast('已合并导入：新增 '+r.stats.add+' 项，采用备份 '+r.stats.winB+' 项');
+        renderMe();
+      };
+    });
+}
 function importProgress(){
   try{
     const inp=document.createElement('input');
@@ -2299,14 +2484,13 @@ function importProgress(){
       const f=inp.files&&inp.files[0]; if(!f) return;
       const rd=new FileReader();
       rd.onload=()=>{
-        try{
-          const o=JSON.parse(rd.result);
-          const s=o&&o.store?o.store:o;
-          if(!s||!s.records) throw new Error('bad');
-          if(!confirm('导入会覆盖当前全部进度（做题记录、错题、收藏、笔记、复习队列、目标），确定吗？')) return;
-          store=Object.assign(defaults(), s);
-          save(); applyTheme(); toast('已导入进度'); renderMe();
-        }catch(e){ toast('文件格式不对，请选导出的 JSON'); }
+        let o=null;
+        try{ o=JSON.parse(rd.result); }catch(e){ toast('文件格式不对，请选导出的 JSON'); return; }
+        const s=o&&o.store?o.store:o;
+        if(!s||typeof s!=='object'||!s.records||typeof s.records!=='object'){ toast('文件格式不对，请选导出的 JSON'); return; }
+        if(o&&o.app&&o.app!==LSKEY){ toast('这份备份来自另一个刷题站，不能导入本站'); return; }
+        try{ _pShowPreview(s, {t:(o&&+o.t)||0, name:f.name||'进度备份.json'}); }
+        catch(err){ toast('备份文件内容不完整，无法合并'); }
       };
       rd.readAsText(f);
     };
