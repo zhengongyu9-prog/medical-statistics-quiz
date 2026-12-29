@@ -416,16 +416,8 @@ mark{background:var(--amber-soft);color:inherit;border-radius:3px;padding:0 1px}
 
 /* ===== 手机滑动切屏 ===== */
 body{overflow-x:clip}
-#main.swiping{will-change:transform}
-#main.swipe-snap{transition:transform .2s cubic-bezier(.22,1,.36,1)}
-#main.swipe-in-l{animation:swInL .2s cubic-bezier(.22,1,.36,1)}
-#main.swipe-in-r{animation:swInR .2s cubic-bezier(.22,1,.36,1)}
-@keyframes swInL{from{opacity:.5;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
-@keyframes swInR{from{opacity:.5;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){
-  #main.swipe-snap{transition:none}
-  #main.swipe-in-l,#main.swipe-in-r{animation:none}
-}
+#main{contain:layout style}
+#main.swiping{will-change:transform,opacity}
 </style>
 </head>
 <body>
@@ -2529,11 +2521,13 @@ document.addEventListener('click', e=>{
   if(b.dataset.tp==='subj'){ renderSubjective('all','all'); return; }
   modeDialog(b.dataset.tp);
 });
-/* ---------- 手机滑动切屏（答题切题 / 主观题切题 / 底部标签切屏） ---------- */
+/* ---------- 手机滑动切屏（顺滑跟随 / 无重排切题与标签切换） ---------- */
 (function initSwipeNav(){
   const TAB_ORDER = ['home','wrong','stats','me'];
   const mainEl = $('#main');
   if(!mainEl) return;
+
+  const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function canSwipeHScroll(target){
     let el = target;
@@ -2601,42 +2595,118 @@ document.addEventListener('click', e=>{
     return null;
   }
 
-  let active = false, locked = '', sx = 0, sy = 0, st = 0, lastDx = 0, ctx = null;
-  let animTimer = 0, lastSwipeAt = 0;
-
-  function resetDrag(animate){
-    mainEl.classList.remove('swiping');
-    if(animate){
-      mainEl.classList.add('swipe-snap');
-      mainEl.style.transform = '';
-      clearTimeout(animTimer);
-      animTimer = setTimeout(()=>mainEl.classList.remove('swipe-snap'), 220);
-    } else {
-      mainEl.classList.remove('swipe-snap');
-      mainEl.style.transform = '';
-    }
+  function rubber(d, canMove){
+    const s = d < 0 ? -1 : 1;
+    const a = Math.abs(d);
+    if(!canMove) return s * Math.min(44, a * 0.24);
+    if(a <= 56) return s * a * 0.72;
+    return s * (56 * 0.72 + (a - 56) * 0.28);
   }
 
-  function playIn(dir){
-    mainEl.classList.remove('swipe-in-l','swipe-in-r','swipe-snap','swiping');
+  let active = false, locked = '', sx = 0, sy = 0, dragStartX = 0, st = 0, lastDx = 0, curShift = 0, ctx = null;
+  let rafId = 0, phaseTimer = 0, enterRaf1 = 0, enterRaf2 = 0, lastSwipeAt = 0;
+  let pendingSwap = null;
+
+  function cancelTimers(){
+    if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+    if(enterRaf1){ cancelAnimationFrame(enterRaf1); enterRaf1 = 0; }
+    if(enterRaf2){ cancelAnimationFrame(enterRaf2); enterRaf2 = 0; }
+    if(phaseTimer){ clearTimeout(phaseTimer); phaseTimer = 0; }
+  }
+
+  function clearStyles(){
+    mainEl.style.transition = '';
     mainEl.style.transform = '';
-    void mainEl.offsetWidth;
-    const cls = dir > 0 ? 'swipe-in-l' : 'swipe-in-r';
-    mainEl.classList.add(cls);
-    clearTimeout(animTimer);
-    animTimer = setTimeout(()=>mainEl.classList.remove(cls), 230);
+    mainEl.style.opacity = '';
+    mainEl.classList.remove('swiping');
+  }
+
+  function flushPending(){
+    cancelTimers();
+    if(pendingSwap){
+      const fn = pendingSwap;
+      pendingSwap = null;
+      fn();
+    }
+    clearStyles();
+  }
+
+  function scheduleShift(val){
+    curShift = val;
+    if(rafId) return;
+    rafId = requestAnimationFrame(function(){
+      rafId = 0;
+      mainEl.style.transform = 'translate3d(' + curShift.toFixed(1) + 'px,0,0)';
+    });
+  }
+
+  function snapBack(){
+    cancelTimers();
+    if(reduceMotion()){ clearStyles(); return; }
+    mainEl.style.transition = 'transform .22s cubic-bezier(.22,1,.36,1)';
+    mainEl.style.transform = 'translate3d(0,0,0)';
+    mainEl.style.opacity = '';
+    phaseTimer = setTimeout(clearStyles, 230);
+  }
+
+  function runTransition(swapCtx, step){
+    cancelTimers();
+    const canMove = step > 0 ? swapCtx.canNext : swapCtx.canPrev;
+    if(!canMove){
+      swapCtx.go(step);
+      snapBack();
+      return;
+    }
+    if(reduceMotion()){
+      swapCtx.go(step);
+      clearStyles();
+      return;
+    }
+    // 阶段 1：顺着当前手指方向滑出并淡出（无同步重排，无瞬移回弹）
+    const exitX = step > 0 ? -52 : 52;
+    const enterX = step > 0 ? 30 : -30;
+    mainEl.classList.add('swiping');
+    mainEl.style.transition = 'transform 95ms cubic-bezier(.4,0,1,1), opacity 90ms ease-out';
+    mainEl.style.transform = 'translate3d(' + exitX + 'px,0,0)';
+    mainEl.style.opacity = '0';
+
+    pendingSwap = function(){ swapCtx.go(step); };
+
+    phaseTimer = setTimeout(function(){
+      phaseTimer = 0;
+      if(pendingSwap){
+        const fn = pendingSwap;
+        pendingSwap = null;
+        mainEl.style.transition = 'none';
+        fn();
+      }
+      mainEl.style.transform = 'translate3d(' + enterX + 'px,0,0)';
+      mainEl.style.opacity = '0';
+      // 阶段 2：双 rAF 把起始帧提交给合成器，避免 offsetWidth 强制同步重排
+      enterRaf1 = requestAnimationFrame(function(){
+        enterRaf1 = 0;
+        enterRaf2 = requestAnimationFrame(function(){
+          enterRaf2 = 0;
+          mainEl.style.transition = 'transform 200ms cubic-bezier(.22,1,.36,1), opacity 160ms ease-out';
+          mainEl.style.transform = 'translate3d(0,0,0)';
+          mainEl.style.opacity = '1';
+          phaseTimer = setTimeout(clearStyles, 215);
+        });
+      });
+    }, 95);
   }
 
   document.addEventListener('click', function(e){
-    if(Date.now() - lastSwipeAt < 280){
+    if(Date.now() - lastSwipeAt < 260){
       e.preventDefault();
       e.stopPropagation();
     }
   }, true);
 
   document.addEventListener('touchstart', function(e){
-    active = false; locked = ''; lastDx = 0; ctx = null;
+    active = false; locked = ''; lastDx = 0; curShift = 0; ctx = null;
     if(!e.touches || e.touches.length !== 1) return;
+    if(pendingSwap || phaseTimer) flushPending();
     const t = e.touches[0];
     if(t.clientX < 22 || t.clientX > window.innerWidth - 22) return;
     const sel = window.getSelection ? String(window.getSelection()).trim() : '';
@@ -2644,9 +2714,11 @@ document.addEventListener('click', e=>{
     ctx = swipeContext();
     if(!ctx) return;
     if(canSwipeHScroll(e.target)) return;
-    sx = t.clientX; sy = t.clientY; st = Date.now();
+    sx = t.clientX; sy = t.clientY; dragStartX = sx; st = Date.now();
     active = true;
-    mainEl.classList.remove('swipe-in-l','swipe-in-r','swipe-snap');
+    // 提前在 touchstart 建立合成层，避免拖到阈值时突然建层掉帧
+    mainEl.style.transition = 'none';
+    mainEl.classList.add('swiping');
   }, {passive:true});
 
   document.addEventListener('touchmove', function(e){
@@ -2654,49 +2726,49 @@ document.addEventListener('click', e=>{
     const t = e.touches[0];
     const dx = t.clientX - sx, dy = t.clientY - sy;
     if(!locked){
-      if(Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-      if(Math.abs(dy) >= Math.abs(dx) * 0.9){
-        locked = 'v'; active = false; resetDrag(false); return;
+      if(Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if(Math.abs(dy) >= Math.abs(dx) * 0.85){
+        locked = 'v'; active = false; clearStyles(); return;
       }
-      if(Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.35){
+      if(Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4){
         locked = 'h';
-        mainEl.classList.add('swiping');
+        dragStartX = t.clientX; // 从当前位置以 0px 平滑起拖，消除死区瞬移
       } else {
         return;
       }
     }
+    if(e.cancelable) e.preventDefault();
     lastDx = dx;
+    const rel = t.clientX - dragStartX;
     const canMove = dx < 0 ? ctx.canNext : ctx.canPrev;
-    const shift = Math.max(-88, Math.min(88, dx * (canMove ? 0.55 : 0.22)));
-    mainEl.style.transform = 'translate3d(' + shift.toFixed(1) + 'px,0,0)';
-  }, {passive:true});
+    scheduleShift(rubber(rel, canMove));
+  }, {passive:false});
 
   document.addEventListener('touchend', function(e){
     if(!active) return;
     active = false;
-    if(locked !== 'h' || !ctx){ resetDrag(false); return; }
+    if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+    if(locked !== 'h' || !ctx){ clearStyles(); return; }
     lastSwipeAt = Date.now();
     const t = e.changedTouches && e.changedTouches[0];
     const dx = t ? (t.clientX - sx) : lastDx;
     const dy = t ? (t.clientY - sy) : 0;
     const dt = Date.now() - st;
-    const distThresh = Math.min(72, window.innerWidth * 0.18);
+    const distThresh = Math.min(68, window.innerWidth * 0.17);
     const isSwipe = (Math.abs(dx) >= distThresh && Math.abs(dx) > Math.abs(dy) * 1.35)
-      || (Math.abs(dx) >= 42 && dt < 280 && Math.abs(dx) > Math.abs(dy) * 1.5);
+      || (Math.abs(dx) >= 38 && dt < 280 && Math.abs(dx) > Math.abs(dy) * 1.45);
     if(isSwipe){
-      const step = dx < 0 ? 1 : -1;
-      const moved = ctx.go(step);
-      if(moved) playIn(step);
-      else resetDrag(true);
+      runTransition(ctx, dx < 0 ? 1 : -1);
     } else {
-      resetDrag(true);
+      snapBack();
     }
     locked = '';
   }, {passive:true});
 
   document.addEventListener('touchcancel', function(){
     active = false; locked = ''; ctx = null;
-    resetDrag(true);
+    if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+    snapBack();
   }, {passive:true});
 })();
 renderHome();
