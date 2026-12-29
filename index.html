@@ -414,6 +414,18 @@ mark{background:var(--amber-soft);color:inherit;border-radius:3px;padding:0 1px}
 .overall .btn:not(.primary){border:1px solid var(--line);background:var(--card)}
 @media(max-width:560px){.qgrid{grid-template-columns:repeat(2,1fr)}}
 
+/* ===== 手机滑动切屏 ===== */
+body{overflow-x:clip}
+#main.swiping{will-change:transform}
+#main.swipe-snap{transition:transform .2s cubic-bezier(.22,1,.36,1)}
+#main.swipe-in-l{animation:swInL .2s cubic-bezier(.22,1,.36,1)}
+#main.swipe-in-r{animation:swInR .2s cubic-bezier(.22,1,.36,1)}
+@keyframes swInL{from{opacity:.5;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes swInR{from{opacity:.5;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){
+  #main.swipe-snap{transition:none}
+  #main.swipe-in-l,#main.swipe-in-r{animation:none}
+}
 </style>
 </head>
 <body>
@@ -486,7 +498,7 @@ function tablesText(ts){ return (ts||[]).map(t=>[t.title||'',t.unit||'',(t.heade
 
 /* ---------- 存储 ---------- */
 function defaults(){
-  return {v:3, records:{}, wrong:{}, errs:{}, marks:{}, daily:{}, last:{}, hist:[], settings:{theme:'auto', font:16, goal:30}, exam:{}, subjective:{}, review:{}, notes:{}, times:{}};
+  return {v:3, records:{}, wrong:{}, errs:{}, marks:{}, daily:{}, last:{}, hist:[], settings:{theme:'auto', font:16, goal:30, swipe:true}, exam:{}, subjective:{}, review:{}, notes:{}, times:{}};
 }
 function load(){
   try{
@@ -1027,11 +1039,11 @@ function exitQuiz(){
   returnToChapters();
 }
 function returnToChapters(){
-  clearInterval(S.timer); S.timer=null; pushHist(); renderHome();
+  cancelAutoNext(); clearInterval(S.timer); S.timer=null; pushHist(); S.review=null; renderHome();
   window.scrollTo({top:0});
 }
 function finishQuiz(){
-  clearInterval(S.timer); S.timer=null; pushHist(); renderHome();
+  cancelAutoNext(); clearInterval(S.timer); S.timer=null; pushHist(); S.review=null; renderHome();
   window.scrollTo({top:0});
   toast(S.mode==='wrong' ? '错题重做已结束，已返回题库' : '练习已结束，已返回题库');
 }
@@ -1065,7 +1077,18 @@ function renderBottom(){
   const _bf=$('#bFinish'); if(_bf) _bf.onclick=finishQuiz;
 }
 
+let _autoNextTimer = 0;
+function cancelAutoNext(){ if(_autoNextTimer){ clearTimeout(_autoNextTimer); _autoNextTimer=0; } }
+function scheduleAutoNext(){
+  cancelAutoNext();
+  const p0=S.pos, s0=S.set;
+  _autoNextTimer = setTimeout(()=>{
+    _autoNextTimer=0;
+    if(S.view==='quiz' && S.pos===p0 && S.set===s0 && !($('#sheet')&&$('#sheet').classList.contains('show'))) go(1);
+  }, 620);
+}
 function go(step){
+  cancelAutoNext();
   const n=S.pos+step;
   if(n<0||n>=S.list.length) return;
   S.pos=n; if(String(S.set).slice(0,2)!=='__') store.last[S.set]=n; save(); renderQuiz();
@@ -1080,14 +1103,7 @@ function answer(val){
   if(S.mode==='recite'){ return; }
   if(S.mode==='practice' && answered) return;
 
-  if(q.type==='multi' && !(S.mode==='exam')){
-    const prev=(r&&Array.isArray(r.sel))?r.sel.slice():[];
-    const i=prev.indexOf(val); if(i>=0) prev.splice(i,1); else prev.push(val);
-    prev.sort();
-    curRec()[q.n]={sel:prev, ok:null, t:Date.now()};
-    save(); renderQuiz(); return;
-  }
-  if(q.type==='multi' && S.mode==='exam'){
+  if(q.type==='multi'){
     const prev=(r&&Array.isArray(r.sel))?r.sel.slice():[];
     const i=prev.indexOf(val); if(i>=0) prev.splice(i,1); else prev.push(val);
     prev.sort();
@@ -1104,7 +1120,7 @@ function answer(val){
     if(!ok) addWrong(S.set,q.n); else if(S.fromWrong) removeWrong(S.set,q.n);
   }
   save(); renderQuiz();
-  if((S.mode==='practice'||S.mode==='random'||S.mode==='wrong') && ok && S.pos<S.list.length-1){ setTimeout(()=>{ if(S.view==='quiz') go(1); }, 620); }
+  if((S.mode==='practice'||S.mode==='random'||S.mode==='wrong') && ok && S.pos<S.list.length-1) scheduleAutoNext();
 }
 function confirmMulti(){
   const q=curQ(); const r=curRec()[q.n];
@@ -1113,7 +1129,7 @@ function confirmMulti(){
   r.ok = S.mode==='exam'? null : ok; r.t=Date.now();
   if(S.mode!=='exam'){ bumpDaily(ok); rvBump(S.set,q.n,ok); if(!ok) addWrong(S.set,q.n); else if(S.fromWrong) removeWrong(S.set,q.n); }
   save(); renderQuiz();
-  if(S.mode!=='exam' && ok && S.pos<S.list.length-1){ setTimeout(()=>{ if(S.view==='quiz') go(1); }, 620); }
+  if(S.mode!=='exam' && ok && S.pos<S.list.length-1) scheduleAutoNext();
 }
 function judge(q,sel){
   if(q.type==='judge'||q.type==='single') return sel===q.answer;
@@ -1174,7 +1190,7 @@ function openAnswerSheet(){
     <span style="color:var(--amber)">★ 收藏</span></div>
     <div class="grid">${cells}</div>`, ()=>{
       document.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{
-        S.pos=+el.dataset.i; store.last[S.set]=S.pos; save(); closeSheet(); renderQuiz();
+        cancelAutoNext(); S.pos=+el.dataset.i; if(String(S.set).slice(0,2)!=='__') store.last[S.set]=S.pos; save(); closeSheet(); renderQuiz();
       });
     });
 }
@@ -1648,6 +1664,9 @@ function renderMe(){
         <button class="chip ${st.font==16?'on':''}" data-font="16">中</button>
         <button class="chip ${st.font==18?'on':''}" data-font="18">大</button>
         <button class="chip ${st.font==20?'on':''}" data-font="20">特大</button></div></div>
+      <div class="row"><div class="l">滑动切屏<div style="font-size:11.5px;color:var(--muted);margin-top:2px">答题 / 主观题 / 底部标签左右滑切换</div></div>
+        <div class="r"><button class="chip ${st.swipe!==false?'on':''}" data-swipe="1">开启</button>
+        <button class="chip ${st.swipe===false?'on':''}" data-swipe="0">关闭</button></div></div>
     </div>
     <div class="list"><div class="list-h">学习</div>
       <div class="row"><div class="l">每日目标</div>
@@ -1679,6 +1698,7 @@ function renderMe(){
   $('#bottom').style.display='none';
   document.querySelectorAll('#main [data-theme]').forEach(b=>b.onclick=()=>{ st.theme=b.dataset.theme; save(); applyTheme(); renderMe(); });
   document.querySelectorAll('#main [data-font]').forEach(b=>b.onclick=()=>{ st.font=+b.dataset.font; save(); applyTheme(); renderMe(); });
+  document.querySelectorAll('#main [data-swipe]').forEach(b=>b.onclick=()=>{ st.swipe=b.dataset.swipe==='1'; save(); renderMe(); toast(st.swipe?'已开启滑动切屏':'已关闭滑动切屏'); });
   document.querySelectorAll('#main [data-goal]').forEach(b=>b.onclick=()=>{
     st.goal=Math.max(10, Math.min(200, st.goal + (+b.dataset.goal))); stamp('goal', ''); save(); renderMe(); });
   $('#expAll').onclick=exportProgress;
@@ -1847,9 +1867,11 @@ function renderSearch(){
   const hl = (txt)=>{
     let t = txt.length>110 ? txt.slice(0,110)+'…' : txt;
     let h = esc(t);
-    S.search.trim().split(/\s+/).filter(Boolean).map(esc).forEach(function(p){
-      if(p) h = h.split(p).join('<mark>'+p+'</mark>');
-    });
+    const toks = [...new Set(S.search.trim().split(/\s+/).filter(Boolean).map(esc))].sort((a,b)=>b.length-a.length);
+    if(toks.length){
+      const rx = new RegExp(toks.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g');
+      h = h.replace(rx, m=>'<mark>'+m+'</mark>');
+    }
     return h;
   };
 
@@ -1927,7 +1949,7 @@ function setTabbar(tab){
 $('#tabbar').onclick = e=>{
   const b = e.target.closest('.tab');
   if(!b) return;
-  clearInterval(S.timer);
+  cancelAutoNext(); clearInterval(S.timer);
   const t = b.dataset.tab;
   ({home:renderHome, wrong:renderWrong, stats:renderStats, me:renderMe})[t]();
 };
@@ -2507,6 +2529,176 @@ document.addEventListener('click', e=>{
   if(b.dataset.tp==='subj'){ renderSubjective('all','all'); return; }
   modeDialog(b.dataset.tp);
 });
+/* ---------- 手机滑动切屏（答题切题 / 主观题切题 / 底部标签切屏） ---------- */
+(function initSwipeNav(){
+  const TAB_ORDER = ['home','wrong','stats','me'];
+  const mainEl = $('#main');
+  if(!mainEl) return;
+
+  function canSwipeHScroll(target){
+    let el = target;
+    while(el && el !== document.body && el !== document.documentElement){
+      if(el.matches && el.matches('input,textarea,select,[contenteditable="true"],.no-swipe')) return true;
+      const st = getComputedStyle(el);
+      if((st.overflowX === 'auto' || st.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 2) return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  function swipeContext(){
+    if(store.settings && store.settings.swipe === false) return null;
+    if($('#sheet') && $('#sheet').classList.contains('show')) return null;
+    if($('#mask') && $('#mask').classList.contains('show')) return null;
+    if(S.view === 'quiz' && ($('#bPrev') || $('#bNext')) && Array.isArray(S.list) && S.list.length > 0){
+      return {
+        kind: 'quiz',
+        canPrev: S.pos > 0,
+        canNext: S.pos < S.list.length - 1,
+        go: function(step){
+          const target = S.pos + step;
+          if(target < 0){ toast('已是第一题'); return false; }
+          if(target >= S.list.length){ toast('已是最后一题'); return false; }
+          go(step);
+          return true;
+        }
+      };
+    }
+    if(S.view === 'subj' && ($('#subjPrev') || $('#subjNext'))){
+      const sp = $('#subjPrev'), sn = $('#subjNext');
+      return {
+        kind: 'subj',
+        canPrev: !!(sp && !sp.disabled),
+        canNext: !!(sn && !sn.disabled),
+        go: function(step){
+          const btn = step < 0 ? sp : sn;
+          if(!btn || btn.disabled){ toast(step < 0 ? '已是第一题' : '已是最后一题'); return false; }
+          btn.click();
+          window.scrollTo({top:0});
+          return true;
+        }
+      };
+    }
+    if(S.view === 'tab'){
+      const idx = TAB_ORDER.indexOf(S.tab);
+      if(idx >= 0){
+        return {
+          kind: 'tab',
+          canPrev: idx > 0,
+          canNext: idx < TAB_ORDER.length - 1,
+          go: function(step){
+            const ni = idx + step;
+            if(ni < 0 || ni >= TAB_ORDER.length) return false;
+            const btn = document.querySelector('#tabbar .tab[data-tab="'+TAB_ORDER[ni]+'"]');
+            if(!btn) return false;
+            btn.click();
+            window.scrollTo({top:0});
+            return true;
+          }
+        };
+      }
+    }
+    return null;
+  }
+
+  let active = false, locked = '', sx = 0, sy = 0, st = 0, lastDx = 0, ctx = null;
+  let animTimer = 0, lastSwipeAt = 0;
+
+  function resetDrag(animate){
+    mainEl.classList.remove('swiping');
+    if(animate){
+      mainEl.classList.add('swipe-snap');
+      mainEl.style.transform = '';
+      clearTimeout(animTimer);
+      animTimer = setTimeout(()=>mainEl.classList.remove('swipe-snap'), 220);
+    } else {
+      mainEl.classList.remove('swipe-snap');
+      mainEl.style.transform = '';
+    }
+  }
+
+  function playIn(dir){
+    mainEl.classList.remove('swipe-in-l','swipe-in-r','swipe-snap','swiping');
+    mainEl.style.transform = '';
+    void mainEl.offsetWidth;
+    const cls = dir > 0 ? 'swipe-in-l' : 'swipe-in-r';
+    mainEl.classList.add(cls);
+    clearTimeout(animTimer);
+    animTimer = setTimeout(()=>mainEl.classList.remove(cls), 230);
+  }
+
+  document.addEventListener('click', function(e){
+    if(Date.now() - lastSwipeAt < 280){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  document.addEventListener('touchstart', function(e){
+    active = false; locked = ''; lastDx = 0; ctx = null;
+    if(!e.touches || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    if(t.clientX < 22 || t.clientX > window.innerWidth - 22) return;
+    const sel = window.getSelection ? String(window.getSelection()).trim() : '';
+    if(sel) return;
+    ctx = swipeContext();
+    if(!ctx) return;
+    if(canSwipeHScroll(e.target)) return;
+    sx = t.clientX; sy = t.clientY; st = Date.now();
+    active = true;
+    mainEl.classList.remove('swipe-in-l','swipe-in-r','swipe-snap');
+  }, {passive:true});
+
+  document.addEventListener('touchmove', function(e){
+    if(!active || !e.touches || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if(!locked){
+      if(Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if(Math.abs(dy) >= Math.abs(dx) * 0.9){
+        locked = 'v'; active = false; resetDrag(false); return;
+      }
+      if(Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.35){
+        locked = 'h';
+        mainEl.classList.add('swiping');
+      } else {
+        return;
+      }
+    }
+    lastDx = dx;
+    const canMove = dx < 0 ? ctx.canNext : ctx.canPrev;
+    const shift = Math.max(-88, Math.min(88, dx * (canMove ? 0.55 : 0.22)));
+    mainEl.style.transform = 'translate3d(' + shift.toFixed(1) + 'px,0,0)';
+  }, {passive:true});
+
+  document.addEventListener('touchend', function(e){
+    if(!active) return;
+    active = false;
+    if(locked !== 'h' || !ctx){ resetDrag(false); return; }
+    lastSwipeAt = Date.now();
+    const t = e.changedTouches && e.changedTouches[0];
+    const dx = t ? (t.clientX - sx) : lastDx;
+    const dy = t ? (t.clientY - sy) : 0;
+    const dt = Date.now() - st;
+    const distThresh = Math.min(72, window.innerWidth * 0.18);
+    const isSwipe = (Math.abs(dx) >= distThresh && Math.abs(dx) > Math.abs(dy) * 1.35)
+      || (Math.abs(dx) >= 42 && dt < 280 && Math.abs(dx) > Math.abs(dy) * 1.5);
+    if(isSwipe){
+      const step = dx < 0 ? 1 : -1;
+      const moved = ctx.go(step);
+      if(moved) playIn(step);
+      else resetDrag(true);
+    } else {
+      resetDrag(true);
+    }
+    locked = '';
+  }, {passive:true});
+
+  document.addEventListener('touchcancel', function(){
+    active = false; locked = ''; ctx = null;
+    resetDrag(true);
+  }, {passive:true});
+})();
 renderHome();
 </script>
 <script>
