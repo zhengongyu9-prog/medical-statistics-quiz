@@ -418,7 +418,69 @@ mark{background:var(--amber-soft);color:inherit;border-radius:3px;padding:0 1px}
 body{overflow-x:clip}
 #main{contain:layout style}
 #main.swiping{will-change:transform,opacity}
+
+/* ===== 增强功能样式 ===== */
+.exam-cd{display:flex;align-items:center;gap:12px;margin-top:12px;padding:13px 15px;border-radius:18px;
+  background:linear-gradient(135deg,var(--primary-soft),var(--card));border:1px solid var(--line);box-shadow:var(--shadow)}
+.exam-cd .cd-days{min-width:60px;text-align:center;padding:6px 8px;border-radius:13px;background:var(--primary);color:#fff}
+.exam-cd .cd-days b{display:block;font-size:21px;line-height:1.1;font-weight:900}
+.exam-cd .cd-days span{font-size:10.5px;opacity:.9}
+.exam-cd .cd-info{flex:1;min-width:0}
+.exam-cd .cd-info b{display:block;font-size:13.5px;color:var(--text)}
+.exam-cd .cd-info span{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.mock-entry{display:flex;align-items:center;gap:12px;margin-top:12px;padding:13px 15px;border-radius:18px;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;width:100%;text-align:left}
+.mock-entry:active{transform:scale(.99)}
+.mock-entry .mi{width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:grid;place-items:center;font-size:19px;background:var(--primary-soft)}
+.mock-entry .mt{flex:1;min-width:0}
+.mock-entry .mt b{display:block;font-size:14px;color:var(--text)}
+.mock-entry .mt span{display:block;font-size:12px;color:var(--sub);margin-top:1px}
+.flash-mask{margin-top:14px;padding:24px 16px;border-radius:16px;border:1.5px dashed var(--primary);
+  background:var(--primary-soft);text-align:center;cursor:pointer}
+.flash-mask b{display:block;font-size:15px;color:var(--primary)}
+.flash-mask span{display:block;font-size:12px;color:var(--sub);margin-top:4px}
+.rate-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.rate-btn{padding:11px 6px;border-radius:12px;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.rate-btn.again{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--line));background:var(--red-soft)}
+.rate-btn.hard{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 35%,var(--line));background:var(--amber-soft)}
+.rate-btn.good{color:var(--green);border-color:color-mix(in srgb,var(--green) 35%,var(--line));background:var(--green-soft)}
+.subj-tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.subj-tools .chip{font-size:12.5px;padding:6px 11px}
+.bg-card{border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:var(--card);margin-top:9px}
+.bg-card.cur{border-color:var(--primary);background:var(--primary-soft)}
+.bg-card .bgh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);margin-bottom:4px}
+.bg-card .bgs{font-size:14px;line-height:1.55;color:var(--text)}
+.bg-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bg-opts span{font-size:12.5px;padding:4px 9px;border-radius:8px;background:var(--card2);color:var(--text)}
+.qp-date{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:0 8px;font-size:12.5px}
+.qp-ta{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);padding:10px;font-size:13px;line-height:1.5;font-family:ui-monospace,Consolas,monospace;resize:vertical}
+.kp-btn{cursor:pointer;border:1px solid var(--primary);color:var(--primary);background:var(--primary-soft)}
+.subj-pill{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;margin-left:5px}
+.subj-pill.again{background:var(--red-soft);color:var(--red)}
+.subj-pill.hard{background:var(--amber-soft);color:var(--amber)}
+.subj-pill.good{background:var(--green-soft);color:var(--green)}
+#printArea{display:none}
+@media print{
+  body{background:#fff!important;color:#111!important;overflow:visible!important}
+  #app,#sheet,#mask,#toast,.tabbar,.bottom{display:none!important}
+  #printArea{display:block!important;padding:10mm 12mm;font-size:11.5pt;line-height:1.55;color:#111}
+  #printArea h1{font-size:16pt;margin:0 0 4pt;border-bottom:1.5pt solid #222;padding-bottom:4pt}
+  #printArea .pm{font-size:9.5pt;color:#555;margin-bottom:10pt}
+  #printArea .pq{margin-bottom:10pt;padding-bottom:8pt;border-bottom:.5pt solid #ddd;break-inside:avoid}
+  #printArea .pq-t{font-weight:700;margin-bottom:3pt}
+  #printArea .pq-o{display:grid;grid-template-columns:1fr 1fr;gap:2pt 12pt;font-size:10.5pt;margin:3pt 0}
+  #printArea .pq-a{margin-top:3pt;font-size:10pt;color:#1a5}
+  #printArea .pq-e{font-size:9.5pt;color:#444;margin-top:2pt}
+  #printArea .pq-key{page-break-before:always;padding-top:6pt}
+  #printArea .pq-key h2{font-size:13pt;margin:0 0 6pt}
+  #printArea .pq-key-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4pt 10pt;font-size:9.5pt}
+}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="医统刷题">
 </head>
 <body>
 <div id="app">
@@ -531,6 +593,7 @@ let store = load();
 function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(store)); }catch(e){} }
 function stamp(kind,key,t){ const m=store.times||(store.times={}); m[kind+'|'+key]=(t||Date.now()); }
 function getSet(id){
+  if(window._qpMockSet && window._qpMockSet.id===id) return window._qpMockSet;
   if(VSET_TMP && VSET_TMP.id===id) return VSET_TMP;
   return BANK.sets.find(s=>s.id===id) || VSETS.find(s=>s.id===id) || BANK.sets.find(s=>s.id===(QOWNER[id]||''));
 }
@@ -665,6 +728,8 @@ function renderHome(){
     </div>
     <div class="streak"><b>${streak()}</b><span>连续打卡</span></div>
   </div>
+  ${window._qpExamCdHtml()}
+  <button class="mock-entry" id="btnMockExam"><span class="mi">📝</span><span class="mt"><b>跨单元全真模拟卷</b><span>按题型比例随机抽 50 / 100 题或全卷限时测试</span></span><span class="go">组卷</span></button>
 
   <section class="qgrid">
     <button class="qtile ${rvDueCount()?'hot':''}" id="qReview"><b>${rvDueCount()}</b><span>今日复习</span></button>
@@ -743,6 +808,8 @@ function renderHome(){
   const hsub=$('#heroSubj');
   if(hsub) hsub.onclick=()=>renderSubjective('all','all');
   $('#searchEntry').onclick = renderSearch;
+  const _bmock=$('#btnMockExam'); if(_bmock) _bmock.onclick=()=>window._qpOpenMockDialog();
+  const _bag=$('#btnApplyGoal'); if(_bag) _bag.onclick=()=>{ store.settings.goal=Math.max(10,Math.min(200,+_bag.dataset.sug||30)); if(typeof stamp==='function') stamp('goal',''); save(); renderHome(); toast('已更新每日目标为 '+store.settings.goal+' 题'); };
   const _qr=$('#qReview'); if(_qr) _qr.onclick=startReview;
   const _qf=$('#qFilter'); if(_qf) _qf.onclick=renderFilter;
   const _qw=$('#qWeak'); if(_qw) _qw.onclick=renderWeak;
@@ -868,6 +935,7 @@ function modeDialog(id, typeKey, chapterKey){
 
 /* ---------- 会话 ---------- */
 function startSession(setId, mode, listOverride, startPos, opts){
+  if(window._qpOptMaps) window._qpOptMaps={}; if(window._qpRevealedObj) window._qpRevealedObj={}; if(window._qpStopTts) window._qpStopTts();
   opts = opts || {};
   const set = getSet(setId);
   let qs, label;
@@ -930,7 +998,9 @@ function renderQuiz(){
   const total=S.list.length;
   const r=curRec()[q.n];
   const answered = r && r.ok!==null && r.ok!==undefined;
-  const showAns = ((S.mode==='practice'||S.mode==='random'||S.mode==='wrong') && answered) || S.mode==='recite' || S.submitted;
+  const isFlash = S.mode==='recite' && store.settings.flashcard!==false;
+  const flashOpen = !isFlash || !!window._qpRevealedObj[q.n];
+  const showAns = ((S.mode==='practice'||S.mode==='random'||S.mode==='wrong') && answered) || (S.mode==='recite' && flashOpen) || S.submitted;
   const sel = r ? r.sel : null;
   const starred = !!qMarkMap(S.set,q)[q.n];
 
@@ -963,14 +1033,15 @@ function renderQuiz(){
       return `<button class="${cls}" data-opt="${v}">${v}</button>`;
     }).join('')+`</div>`;
   } else {
-    const keys=Object.keys(q.options);
-    html += `<div class="opts">`+keys.map(k=>{
+    const _oi = window._qpGetOptKeys(q);
+    html += `<div class="opts">`+_oi.keys.map((k, idx)=>{
       const right=q.answer.includes(k);
       const picked=Array.isArray(sel)?sel.includes(k):sel===k;
       let cls='opt';
       if(showAns){ if(right) cls+=' right'; else if(picked) cls+=' wrong'; }
       else if(picked) cls+=' sel';
-      return `<button class="${cls}" data-opt="${k}"><span class="k">${k}</span><span>${esc(q.options[k])}</span></button>`;
+      const dk = _oi.shuffled ? window._qpDispLetter(idx, k) : k;
+      return `<button class="${cls}" data-opt="${k}"><span class="k">${dk}</span><span>${esc(q.options[k])}</span></button>`;
     }).join('')+`</div>`;
     if(q.type==='multi' && !showAns && S.mode!=='recite'){
       const has = Array.isArray(sel)&&sel.length;
@@ -978,16 +1049,20 @@ function renderQuiz(){
     }
   }
 
-  if(showAns){
+  const _ansDisp = (q.type!=='judge' && typeof _oi!=='undefined') ? window._qpDispAns(q,_oi) : q.answer;
+  if(S.mode==='recite' && !flashOpen){
+    html += `<div class="flash-mask" id="btnFlashShow"><b>点击显示答案</b><span>闪卡背题 · 默想后点开自测（<span style="text-decoration:underline" id="btnFlashOff">切回直接看</span>）</span></div>`;
+  } else if(showAns){
     if(S.mode==='recite'){
       html += `<div class="feedback ok"><div class="fb-title"><span class="dot" style="background:var(--primary)">i</span>
-        正确答案 <span style="margin-left:auto;font-weight:600">${esc(q.answer)}</span></div>
-        ${q.mk?`<div class="exp mk"><b>答案说明：</b>${esc(q.mk)}</div>`:''}${q.explanation?`${officialHtml(q)}<div class="exp"><b>解析：</b>${esc(q.explanation)}</div>`:''}</div>`;
+        正确答案 <span style="margin-left:auto;font-weight:600">${esc(_ansDisp)}</span></div>
+        ${q.mk?`<div class="exp mk"><b>答案说明：</b>${esc(q.mk)}</div>`:''}${q.explanation?`${officialHtml(q)}<div class="exp"><b>解析：</b>${esc(q.explanation)}</div>`:''}</div>
+        ${isFlash?`<div class="rate-row"><button class="rate-btn again" data-objrate="again">忘了</button><button class="rate-btn hard" data-objrate="hard">模糊</button><button class="rate-btn good" data-objrate="good">记住</button></div>`:''}`;
     } else if(answered || S.submitted){
       const ok = r ? !!r.ok : false;
       html += `<div class="feedback ${ok?'ok':'no'}">
         <div class="fb-title"><span class="dot">${ok?'✓':'✕'}</span>${r?(ok?'回答正确':'回答错误'):'未作答'}
-        <span style="margin-left:auto;font-weight:600">正确答案 ${esc(q.answer)}</span></div>
+        <span style="margin-left:auto;font-weight:600">正确答案 ${esc(_ansDisp)}</span></div>
         ${q.mk?`<div class="exp mk"><b>答案说明：</b>${esc(q.mk)}</div>`:''}${q.explanation?`${officialHtml(q)}<div class="exp"><b>解析：</b>${esc(q.explanation)}</div>`:''}</div>`;
     }
   }
@@ -1009,6 +1084,9 @@ function renderQuiz(){
   $('#main').innerHTML = html;
   document.querySelectorAll('[data-opt]').forEach(el=>el.onclick=()=>answer(el.dataset.opt));
   const bm=$('#btnMulti'); if(bm) bm.onclick=confirmMulti;
+  const _bfs=$('#btnFlashShow'); if(_bfs) _bfs.onclick=(e)=>{ if(e.target&&e.target.id==='btnFlashOff'){ store.settings.flashcard=false; save(); renderQuiz(); return; } window._qpRevealedObj[q.n]=1; renderQuiz(); };
+  const _bgrp=$('#btnBGroup'); if(_bgrp) _bgrp.onclick=()=>window._qpOpenBGroup(_bgrp.dataset.bg);
+  document.querySelectorAll('[data-objrate]').forEach(rb=>rb.onclick=()=>{ const lvl=rb.dataset.objrate; if(typeof rvBump==='function') rvBump(S.set,q.n,lvl!=='again'); if(lvl==='again') addWrong(S.set,q.n); save(); if(S.pos<S.list.length-1) go(1); else toast(lvl==='good'?'已标记记住':'已加入复习'); });
   const bfh=$('#bFinishHome'); if(bfh) bfh.onclick=finishQuiz;
   renderBottom();
   window.scrollTo({top:0});
@@ -1031,7 +1109,7 @@ function exitQuiz(){
   returnToChapters();
 }
 function returnToChapters(){
-  cancelAutoNext(); clearInterval(S.timer); S.timer=null; pushHist(); S.review=null; renderHome();
+  if(window._qpStopTts) window._qpStopTts(); cancelAutoNext(); clearInterval(S.timer); S.timer=null; pushHist(); S.review=null; renderHome();
   window.scrollTo({top:0});
 }
 function finishQuiz(){
@@ -1073,11 +1151,13 @@ let _autoNextTimer = 0;
 function cancelAutoNext(){ if(_autoNextTimer){ clearTimeout(_autoNextTimer); _autoNextTimer=0; } }
 function scheduleAutoNext(){
   cancelAutoNext();
+  const ms = (store.settings && store.settings.autoNextMs !== undefined) ? +store.settings.autoNextMs : 620;
+  if(!ms || ms <= 0) return;
   const p0=S.pos, s0=S.set;
   _autoNextTimer = setTimeout(()=>{
     _autoNextTimer=0;
     if(S.view==='quiz' && S.pos===p0 && S.set===s0 && !($('#sheet')&&$('#sheet').classList.contains('show'))) go(1);
-  }, 620);
+  }, ms);
 }
 function go(step){
   cancelAutoNext();
@@ -1109,7 +1189,7 @@ function answer(val){
   if(S.mode!=='exam'){
     bumpDaily(ok);
     // 只有「待消除」自己入口进来做题，答对才移出待消除；其他入口答对不消除
-    if(!ok) addWrong(S.set,q.n); else if(S.fromWrong) removeWrong(S.set,q.n);
+    window._qpOnWrongResult(S.set,q.n,ok);
   }
   save(); renderQuiz();
   if((S.mode==='practice'||S.mode==='random'||S.mode==='wrong') && ok && S.pos<S.list.length-1) scheduleAutoNext();
@@ -1119,7 +1199,7 @@ function confirmMulti(){
   if(!r||!Array.isArray(r.sel)||!r.sel.length) return;
   const ok=judge(q,r.sel);
   r.ok = S.mode==='exam'? null : ok; r.t=Date.now();
-  if(S.mode!=='exam'){ bumpDaily(ok); rvBump(S.set,q.n,ok); if(!ok) addWrong(S.set,q.n); else if(S.fromWrong) removeWrong(S.set,q.n); }
+  if(S.mode!=='exam'){ bumpDaily(ok); rvBump(S.set,q.n,ok); window._qpOnWrongResult(S.set,q.n,ok); }
   save(); renderQuiz();
   if(S.mode!=='exam' && ok && S.pos<S.list.length-1) scheduleAutoNext();
 }
@@ -1659,11 +1739,28 @@ function renderMe(){
       <div class="row"><div class="l">滑动切屏<div style="font-size:11.5px;color:var(--muted);margin-top:2px">答题 / 主观题 / 底部标签左右滑切换</div></div>
         <div class="r"><button class="chip ${st.swipe!==false?'on':''}" data-swipe="1">开启</button>
         <button class="chip ${st.swipe===false?'on':''}" data-swipe="0">关闭</button></div></div>
+      <div class="row"><div class="l">自动跳题<div style="font-size:11.5px;color:var(--muted);margin-top:2px">答对后停留多久自动切下一题</div></div>
+        <div class="r"><button class="chip ${+(st.autoNextMs??620)===0?'on':''}" data-anext="0">关</button>
+        <button class="chip ${+(st.autoNextMs??620)===620?'on':''}" data-anext="620">0.6s</button>
+        <button class="chip ${+(st.autoNextMs??620)===1500?'on':''}" data-anext="1500">1.5s</button>
+        <button class="chip ${+(st.autoNextMs??620)===3000?'on':''}" data-anext="3000">3s</button></div></div>
+      <div class="row"><div class="l">选项乱序<div style="font-size:11.5px;color:var(--muted);margin-top:2px">练习/随机打乱 A–E，不改原题记录</div></div>
+        <div class="r"><button class="chip ${!st.shuffleOpts?'on':''}" data-shuf="0">关闭</button>
+        <button class="chip ${st.shuffleOpts?'on':''}" data-shuf="1">开启</button></div></div>
+      <div class="row"><div class="l">闪卡背题<div style="font-size:11.5px;color:var(--muted);margin-top:2px">背题模式先遮答案，默想后再展开</div></div>
+        <div class="r"><button class="chip ${st.flashcard!==false?'on':''}" data-fc="1">开启</button>
+        <button class="chip ${st.flashcard===false?'on':''}" data-fc="0">关闭</button></div></div>
     </div>
     <div class="list"><div class="list-h">学习</div>
       <div class="row"><div class="l">每日目标</div>
         <div class="r"><button class="chip" data-goal="-10">−</button>
         <b style="margin:0 10px">${st.goal} 题</b><button class="chip" data-goal="10">+</button></div></div>
+      <div class="row"><div class="l">错题移出<div style="font-size:11.5px;color:var(--muted);margin-top:2px">待消除错题需连对几次才移出</div></div>
+        <div class="r"><button class="chip ${+(st.wrongNeed||1)===1?'on':''}" data-wneed="1">1 次</button>
+        <button class="chip ${+(st.wrongNeed||1)===2?'on':''}" data-wneed="2">2 次</button>
+        <button class="chip ${+(st.wrongNeed||1)===3?'on':''}" data-wneed="3">3 次</button></div></div>
+      <div class="row"><div class="l">考试日期<div style="font-size:11.5px;color:var(--muted);margin-top:2px">首页显示倒计时与建议每日题量</div></div>
+        <div class="r" style="display:flex;gap:6px;align-items:center"><input class="qp-date" type="date" id="qpExamDate" value="${esc(st.examDate||'')}">${st.examDate?'<button class="chip" id="qpClearDate">清除</button>':''}</div></div>
       <div class="row"><div class="l">待消除错题</div><div class="r">${Object.values(store.wrong).reduce((a,m)=>a+Object.keys(m).length,0)} 题</div></div>
       <div class="row"><div class="l">累积错题</div><div class="r">${Object.values(store.errs||{}).reduce((a,m)=>a+Object.keys(m).length,0)} 题</div></div>
       <div class="row"><div class="l">收藏数量</div><div class="r">${Object.values(store.marks).reduce((a,m)=>a+Object.keys(m).length,0)} 题</div></div>
@@ -1678,6 +1775,9 @@ function renderMe(){
     <div class="list"><div class="list-h">数据</div>
       <div class="row" id="expAll"><div class="l">导出全部进度（JSON 备份）</div><div class="r">含错题 · 笔记 · 复习 ›</div></div>
       <div class="row" id="impAll"><div class="l">导入进度（按时间合并）</div><div class="r">对比本机 · 取较新 ›</div></div>
+      <div class="row" id="qpCopySyncBtn"><div class="l">复制进度码（免传文件跨设备同步）</div><div class="r">复制 ›</div></div>
+      <div class="row" id="qpPasteSyncBtn"><div class="l">粘贴进度码导入（按时间合并）</div><div class="r">导入 ›</div></div>
+      <div class="row" id="qpPrintBtn"><div class="l">打印 / 导出 PDF 背诵单</div><div class="r">排版 ›</div></div>
       <div class="row" id="expErr"><div class="l">导出累积错题（Excel/CSV）</div><div class="r">${Object.values(store.errs||{}).reduce((a,m)=>a+Object.keys(m).length,0)} 题 ›</div></div>
       <div class="row" id="clearHist"><div class="l" style="color:var(--red)">清空练习记录</div><div class="r">›</div></div>
       <div class="row" id="clearWrong"><div class="l" style="color:var(--red)">清空待消除错题</div><div class="r">›</div></div>
@@ -1691,6 +1791,15 @@ function renderMe(){
   document.querySelectorAll('#main [data-theme]').forEach(b=>b.onclick=()=>{ st.theme=b.dataset.theme; save(); applyTheme(); renderMe(); });
   document.querySelectorAll('#main [data-font]').forEach(b=>b.onclick=()=>{ st.font=+b.dataset.font; save(); applyTheme(); renderMe(); });
   document.querySelectorAll('#main [data-swipe]').forEach(b=>b.onclick=()=>{ st.swipe=b.dataset.swipe==='1'; save(); renderMe(); toast(st.swipe?'已开启滑动切屏':'已关闭滑动切屏'); });
+  document.querySelectorAll('#main [data-anext]').forEach(b=>b.onclick=()=>{ st.autoNextMs=+b.dataset.anext; save(); renderMe(); toast(st.autoNextMs?'已设为 '+(st.autoNextMs/1000)+'s 自动跳题':'已关闭自动跳题'); });
+  document.querySelectorAll('#main [data-shuf]').forEach(b=>b.onclick=()=>{ st.shuffleOpts=b.dataset.shuf==='1'; window._qpOptMaps={}; save(); renderMe(); toast(st.shuffleOpts?'已开启选项乱序':'已关闭选项乱序'); });
+  document.querySelectorAll('#main [data-fc]').forEach(b=>b.onclick=()=>{ st.flashcard=b.dataset.fc==='1'; window._qpRevealedObj={}; window._qpRevealedSubj={}; save(); renderMe(); toast(st.flashcard?'已开启闪卡背题':'已关闭闪卡背题'); });
+  document.querySelectorAll('#main [data-wneed]').forEach(b=>b.onclick=()=>{ st.wrongNeed=+b.dataset.wneed; save(); renderMe(); toast('待消除错题需连对 '+st.wrongNeed+' 次移出'); });
+  const _ed=$('#qpExamDate'); if(_ed) _ed.onchange=()=>{ st.examDate=_ed.value||''; save(); renderMe(); };
+  const _cd=$('#qpClearDate'); if(_cd) _cd.onclick=()=>{ st.examDate=''; save(); renderMe(); };
+  const _cs=$('#qpCopySyncBtn'); if(_cs) _cs.onclick=()=>window._qpCopySync();
+  const _ps=$('#qpPasteSyncBtn'); if(_ps) _ps.onclick=()=>window._qpOpenPasteSync();
+  const _pr=$('#qpPrintBtn'); if(_pr) _pr.onclick=()=>window._qpOpenPrintSheet();
   document.querySelectorAll('#main [data-goal]').forEach(b=>b.onclick=()=>{
     st.goal=Math.max(10, Math.min(200, st.goal + (+b.dataset.goal))); stamp('goal', ''); save(); renderMe(); });
   $('#expAll').onclick=exportProgress;
@@ -1743,6 +1852,7 @@ function subjDoneCount(typeKey){
   return SUBJECTIVE.filter(x=>(!typeKey || subjType(x.n).key===typeKey) && m[x.n] && m[x.n].done).length;
 }
 function renderSubjective(type, chapter){
+  if(window._qpStopTts) window._qpStopTts();
   S.view='subj';
   const tk = type || S.subjType || 'all';
   S.subjType = tk;
@@ -1764,6 +1874,8 @@ function renderSubjective(type, chapter){
       if(ck!=='all' && ('c'+x.c)!==ck) return false;
       if(mk==='done') return !!(m[x.n] && m[x.n].done);
       if(mk==='todo') return !(m[x.n] && m[x.n].done);
+      if(mk==='fav') return !!(store.subjMarks && store.subjMarks[x.n]);
+      if(mk==='weak'){ const rv=store.subjReview&&store.subjReview[x.n]; return !!(rv && (rv.lvl==='again'||rv.lvl==='hard')); }
       return true;
     });
     return {key:t.key, name:t.name, count:list.length, done:list.filter(x=>m[x.n]&&m[x.n].done).length, list};
@@ -1784,12 +1896,15 @@ function renderSubjective(type, chapter){
         <option value="all" ${mk==='all'?'selected':''}>全部掌握状态</option>
         <option value="todo" ${mk==='todo'?'selected':''}>只看未掌握</option>
         <option value="done" ${mk==='done'?'selected':''}>只看已掌握</option>
+        <option value="fav" ${mk==='fav'?'selected':''}>只看收藏</option>
+        <option value="weak" ${mk==='weak'?'selected':''}>只看忘了/模糊</option>
       </select>
+      <button class="chip on" id="btnSubjRand" style="height:34px;padding:0 11px">🎲 随机抽背</button>
     </div>
     ${groups.map(g=>`<div class="subj-group">
       <div class="subj-group-h"><h3>${g.name}</h3><span>${g.count} 题 · 已掌握 ${g.done}</span></div>
       ${g.list.map(x=>{const r=m[x.n]; const d=r&&r.done; return `<div class="subj-item ${d?'done':''}" data-subj="${x.n}">
-        <div class="sm"><b>第 ${x.n} 题</b><span>·</span><span>第 ${x.c} 章</span><span>·</span><span>${x.p} 分</span>${d?'<span style="margin-left:auto;color:var(--green)">✓ 已掌握</span>':''}</div>
+        <div class="sm"><b>第 ${x.n} 题</b><span>·</span><span>第 ${x.c} 章</span><span>·</span><span>${x.p} 分</span>${(store.subjMarks&&store.subjMarks[x.n])?'<span style="color:var(--amber)">★</span>':''}${(store.subjNotes&&store.subjNotes[x.n])?'<span style="color:var(--primary)">✎</span>':''}${(store.subjReview&&store.subjReview[x.n])?({again:'<span class="subj-pill again">忘了</span>',hard:'<span class="subj-pill hard">模糊</span>',good:'<span class="subj-pill good">记住</span>'}[store.subjReview[x.n].lvl]||''):''}${d?'<span style="margin-left:auto;color:var(--green)">✓ 已掌握</span>':''}</div>
         <div class="sq">${esc(x.s)}${x.tables&&x.tables.length?' <span style="color:var(--primary);font-weight:600">[含数据表]</span>':''}</div>
         <div class="sb">含官方参考答案 · 点开查看并标记掌握</div>
       </div>`;}).join('')}
@@ -1801,6 +1916,7 @@ function renderSubjective(type, chapter){
   document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>renderSubjective(tk, b.dataset.sc));
   const sel=$('#subjMastery');
   if(sel) sel.onchange=()=>{ S.subjMastery=sel.value; renderSubjective(tk, ck); };
+  const _sr=$('#btnSubjRand'); if(_sr) _sr.onclick=()=>{ const flat=[].concat(...groups.map(g=>g.list)); if(!flat.length){ toast('当前筛选下没有题目'); return; } const todo=flat.filter(x=>!(m[x.n]&&m[x.n].done)); const pool=shuffle((todo.length?todo:flat).slice()); openSubjective(pool[0].n, pool.map(x=>x.n)); };
   document.querySelectorAll('[data-subj]').forEach(el=>{
     const n=Number(el.dataset.subj);
     const g=groups.find(x=>x.list.some(y=>y.n===n));
@@ -1810,6 +1926,8 @@ function renderSubjective(type, chapter){
   if(_ac && _ac.scrollIntoView) _ac.scrollIntoView({inline:'center', block:'nearest'});
 }
 function openSubjective(n, ids){
+  if(window._qpStopTts) window._qpStopTts();
+  if(window._qpEnsureStore) window._qpEnsureStore();
   S.view='subj';
   const arr=(ids&&ids.length)?ids:SUBJECTIVE.map(x=>x.n);
   const idx=Math.max(0,arr.indexOf(n));
@@ -1821,9 +1939,19 @@ function openSubjective(n, ids){
   $('#main').innerHTML = `<div style="padding:16px 16px 40px">
     <div class="meta" style="font-size:12.5px;color:var(--sub)">${subjType(n).name} · 第 ${q.c} 章 · 第 ${n} 题 · ${q.p} 分</div>
     <div style="font-size:16.5px;line-height:1.7;margin-top:10px;white-space:pre-wrap">${esc(q.s)}</div>${tablesHtml(q.tables)}
-    <div class="subj-official"><div class="so-h"><b>教材官方参考答案</b><span>教材章末二维码</span></div>${String(q.oa||"官方答案待补充").replace(/^【参考答案】/,"").split("\n").map(function(t){return '<p style="margin:7px 0 0">'+esc(t)+'</p>';}).join("")}</div>
-    <details class="subj-detail"><summary>查看站内详细解析（辅助理解）</summary><div class="subj-answer">${String(q.a||"答案待补充。").replace(/^【参考答案】/,"").split("\n").map(function(t){return '<p style="margin:7px 0 0">'+esc(t)+'</p>';}).join("")}</div></details>
-    <button class="btn" id="subjMark" style="margin-top:16px">${d?'✓ 已掌握 · 点击取消':'标记为已掌握'}</button>
+    ${(store.subjNotes&&store.subjNotes[n])?`<div class="note-card"><b>我的笔记</b><div>${esc(store.subjNotes[n])}</div></div>`:''}
+    <div class="subj-tools">
+      <button class="chip ${(store.subjMarks&&store.subjMarks[n])?'on':''}" id="btnSubjStar">${(store.subjMarks&&store.subjMarks[n])?'★ 已收藏':'☆ 收藏'}</button>
+      <button class="chip" id="btnSubjNote">✎ 笔记</button>
+      <button class="chip" id="btnTts">🔊 朗读</button>
+      <button class="chip" id="btnTtsRate">${+(store.settings.ttsRate||1)}×</button>
+      <button class="chip ${store.settings.flashcard!==false?'on':''}" id="btnSubjFc">${store.settings.flashcard!==false?'闪卡遮挡':'直接显示'}</button>
+    </div>
+    ${(store.settings.flashcard!==false && !window._qpRevealedSubj[n])
+      ? `<div class="flash-mask" id="btnSubjReveal"><b>点击显示参考答案</b><span>默想核心采分点后再对照自测</span></div>`
+      : `<div class="subj-official"><div class="so-h"><b>教材官方参考答案</b><span>教材章末二维码</span></div>${String(q.oa||"官方答案待补充").replace(/^【参考答案】/,"").split("\n").map(function(t){return '<p style="margin:7px 0 0">'+esc(t)+'</p>';}).join("")}</div>
+    <details class="subj-detail"><summary>查看站内详细解析（辅助理解）</summary><div class="subj-answer">${String(q.a||"答案待补充。").replace(/^【参考答案】/,"").split("\n").map(function(t){return '<p style="margin:7px 0 0">'+esc(t)+'</p>';}).join("")}</div></details><div class="rate-row"><button class="rate-btn again" data-srate="again">忘了</button><button class="rate-btn hard" data-srate="hard">模糊</button><button class="rate-btn good" data-srate="good">记住</button></div>`}
+    <button class="btn" id="subjMark" style="margin-top:12px">${d?'✓ 已掌握 · 点击取消':'标记为已掌握'}</button>
     <div class="subj-nav">
       <button id="subjPrev" ${idx<=0?'disabled style="opacity:.4"':''}>上一题</button>
       <button id="subjNext" class="main" ${idx>=arr.length-1?'disabled style="opacity:.4"':''}>下一题</button>
@@ -1839,6 +1967,13 @@ function openSubjective(n, ids){
     openSubjective(n, arr);
   };
   const p=$('#subjPrev'), nx=$('#subjNext');
+  const _bst=$('#btnSubjStar'); if(_bst) _bst.onclick=()=>{ if(store.subjMarks[n]) delete store.subjMarks[n]; else store.subjMarks[n]=1; stamp('smark', String(n)); save(); openSubjective(n,arr); toast(store.subjMarks[n]?'已收藏':'已取消收藏'); };
+  const _bsn=$('#btnSubjNote'); if(_bsn) _bsn.onclick=()=>window._qpOpenSubjNote(n, ()=>openSubjective(n,arr));
+  const _btt=$('#btnTts'); if(_btt) _btt.onclick=()=>window._qpToggleTts((q.s||'')+'。参考答案：'+(q.a||''));
+  const _btr=$('#btnTtsRate'); if(_btr) _btr.onclick=()=>{ const rs=[0.8,1,1.25,1.5]; const cur=rs.indexOf(+(store.settings.ttsRate||1)); store.settings.ttsRate=rs[(cur+1)%rs.length]; save(); _btr.textContent=store.settings.ttsRate+'×'; toast('朗读倍速 '+store.settings.ttsRate+'×'); };
+  const _bsf=$('#btnSubjFc'); if(_bsf) _bsf.onclick=()=>{ store.settings.flashcard=store.settings.flashcard===false; save(); openSubjective(n,arr); };
+  const _bsr=$('#btnSubjReveal'); if(_bsr) _bsr.onclick=()=>{ window._qpRevealedSubj[n]=1; openSubjective(n,arr); };
+  document.querySelectorAll('[data-srate]').forEach(rb=>rb.onclick=()=>{ const lvl=rb.dataset.srate; store.subjReview[n]={lvl, t:Date.now()}; stamp('srev', String(n)); const mm=subjStore(); if(lvl==='good') (mm[n]=mm[n]||{}).done=true; else if(lvl==='again' && mm[n]) delete mm[n].done; stamp('subj', String(n)); save(); if(idx<arr.length-1) openSubjective(arr[idx+1],arr); else { toast(lvl==='good'?'已标记记住':'已记录复习状态'); openSubjective(n,arr); } });
   if(p&&idx>0) p.onclick=()=>openSubjective(arr[idx-1], arr);
   if(nx&&idx<arr.length-1) nx.onclick=()=>openSubjective(arr[idx+1], arr);
 }
@@ -2412,6 +2547,14 @@ function _pMerge(cur, inc, impT){
   out.review=rv.vals; putTimes('rev', rv.times);
   const sb=_pLww(Object.assign({},cur.subjective||{}), Object.assign({},inc.subjective||{}), _pTimes(cur,'subj'), _pTimes(inc,'subj'), baseA, baseB);
   out.subjective=sb.vals; putTimes('subj', sb.times);
+  const smk=_pLww(Object.assign({},cur.subjMarks||{}), Object.assign({},inc.subjMarks||{}), _pTimes(cur,'smark'), _pTimes(inc,'smark'), baseA, baseB);
+  out.subjMarks=smk.vals; putTimes('smark', smk.times);
+  const snt=_pLww(Object.assign({},cur.subjNotes||{}), Object.assign({},inc.subjNotes||{}), _pTimes(cur,'snote'), _pTimes(inc,'snote'), baseA, baseB);
+  out.subjNotes=snt.vals; putTimes('snote', snt.times);
+  const srv=_pLww(Object.assign({},cur.subjReview||{}), Object.assign({},inc.subjReview||{}), _pTimes(cur,'srev'), _pTimes(inc,'srev'), baseA, baseB);
+  out.subjReview=srv.vals; putTimes('srev', srv.times);
+  const wst=_pLww(_pFlat(cur.wrongStreak), _pFlat(inc.wrongStreak), _pTimes(cur,'wstreak'), _pTimes(inc,'wstreak'), baseA, baseB);
+  out.wrongStreak=_pUnflat(wst.vals); putTimes('wstreak', wst.times);
   /* 每日刷题量：同一天取题量较大的一份（重复导入不会翻倍） */
   const dd=Object.assign({}, cur.daily||{});
   Object.keys(inc.daily||{}).forEach(k=>{
@@ -2771,6 +2914,528 @@ document.addEventListener('click', e=>{
     snapBack();
   }, {passive:true});
 })();
+
+/* ---------- 增强功能模块（自动跳题 / 选项乱序 / 闪卡 / 连对移出 / 倒计时 / 模拟卷 / B组对照 / 主观题增强 / 打印 / 口令同步 / TTS / PWA） ---------- */
+(function initQuizPlus(){
+  const HAS_SUBJ = typeof SUBJECTIVE !== 'undefined' && Array.isArray(SUBJECTIVE) && SUBJECTIVE.length > 0;
+  const HAS_BGROUP = typeof BGROUP_SIZE !== 'undefined';
+  const HAS_MERGE = typeof _pShowPreview === 'function';
+  const DISP_LETTERS = ['A','B','C','D','E','F','G','H'];
+
+  // 确保新增 store 容器始终存在（兼容旧 localStorage）
+  function ensureStore(){
+    store.settings = store.settings || {};
+    if(store.settings.autoNextMs === undefined) store.settings.autoNextMs = 620;
+    if(store.settings.shuffleOpts === undefined) store.settings.shuffleOpts = false;
+    if(store.settings.flashcard === undefined) store.settings.flashcard = true;
+    if(store.settings.wrongNeed === undefined) store.settings.wrongNeed = 1;
+    if(store.settings.examDate === undefined) store.settings.examDate = '';
+    if(store.settings.ttsRate === undefined) store.settings.ttsRate = 1;
+    if(!store.wrongStreak) store.wrongStreak = {};
+    if(HAS_SUBJ){
+      if(!store.subjMarks) store.subjMarks = {};
+      if(!store.subjNotes) store.subjNotes = {};
+      if(!store.subjReview) store.subjReview = {};
+    }
+  }
+  ensureStore();
+  window._qpEnsureStore = ensureStore;
+  window._qpRevealedObj = {};
+  window._qpRevealedSubj = {};
+  window._qpOptMaps = {};
+  window._qpTtsSpeaking = false;
+
+  // 停掉语音朗读
+  function stopTts(){
+    try{
+      if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }catch(e){}
+    window._qpTtsSpeaking = false;
+    const btn = $('#btnTts');
+    if(btn) btn.textContent = '🔊 朗读';
+  }
+  window._qpStopTts = stopTts;
+  window.addEventListener('beforeunload', stopTts);
+
+  // 选项乱序映射（仅作用于显示，绝不修改原题 BANK / records）
+  window._qpGetOptKeys = function(q){
+    const rawKeys = Object.keys(q.options || {});
+    if(!store.settings.shuffleOpts || S.mode === 'recite' || q.type === 'judge' || rawKeys.length <= 1){
+      return {keys: rawKeys, shuffled: false};
+    }
+    const cacheKey = String(S.set) + ':' + (q._origSid || '') + ':' + q.n;
+    if(!window._qpOptMaps[cacheKey]){
+      const arr = rawKeys.slice();
+      for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      window._qpOptMaps[cacheKey] = arr;
+    }
+    return {keys: window._qpOptMaps[cacheKey], shuffled: true};
+  };
+  window._qpDispAns = function(q, optInfo){
+    if(!optInfo || !optInfo.shuffled) return String(q.answer || '');
+    const map = {};
+    optInfo.keys.forEach((orig, idx)=>{ map[orig] = DISP_LETTERS[idx] || orig; });
+    const disp = String(q.answer || '').split('').map(c => map[c] || c).sort().join('');
+    return disp + '（原题 ' + q.answer + '）';
+  };
+  window._qpDispLetter = function(idx, orig){ return DISP_LETTERS[idx] || orig; };
+
+  // 错题「连对 N 次才移出」
+  window._qpOnWrongResult = function(sid, n, ok){
+    ensureStore();
+    let realSid = sid, realN = n;
+    if(String(sid) === '__mock' && typeof curQ === 'function'){
+      const cq = curQ();
+      if(cq && cq._origSid){ realSid = cq._origSid; realN = cq._origN; }
+    } else if(String(sid).slice(0,2) === '__' && typeof QOWNER !== 'undefined' && QOWNER[n]){
+      realSid = QOWNER[n];
+    }
+    const need = Math.max(1, +(store.settings.wrongNeed || 1));
+    if(!ok){
+      (store.wrongStreak[realSid] = store.wrongStreak[realSid] || {})[realN] = 0;
+      addWrong(realSid, realN);
+      return;
+    }
+    if(!S.fromWrong) return;
+    const sm = (store.wrongStreak[realSid] = store.wrongStreak[realSid] || {});
+    const cur = (+sm[realN] || 0) + 1;
+    sm[realN] = cur;
+    if(cur >= need){
+      delete sm[realN];
+      removeWrong(realSid, realN);
+      if(need > 1) toast('已连对 ' + need + ' 次，移出待消除');
+    } else {
+      if(typeof stamp === 'function') stamp('wstreak', realSid + ':' + realN);
+      toast('已连对 ' + cur + '/' + need + ' 次，再对 ' + (need - cur) + ' 次移出');
+    }
+  };
+
+  // 考试倒计时 HTML
+  window._qpExamCdHtml = function(){
+    ensureStore();
+    const dStr = store.settings.examDate;
+    if(!dStr) return '';
+    const today = new Date(); today.setHours(0,0,0,0);
+    const target = new Date(dStr + 'T00:00:00');
+    if(isNaN(target.getTime())) return '';
+    const days = Math.round((target - today) / 86400000);
+    const g = totalStat();
+    const TOTAL = BANK.sets.reduce((a,s)=>a+s.questions.length, 0);
+    const remObj = Math.max(0, TOTAL - g.q);
+    let remSubj = 0;
+    if(HAS_SUBJ){
+      const sm = subjStore();
+      remSubj = SUBJECTIVE.filter(x=>!(sm[x.n]&&sm[x.n].done)).length;
+    }
+    if(days > 0){
+      const sug = Math.max(5, Math.ceil((remObj + remSubj) / days / 5) * 5);
+      return `<div class="exam-cd">
+        <div class="cd-days"><b>${days}</b><span>天后考试</span></div>
+        <div class="cd-info">
+          <b>目标日期 ${esc(dStr)}</b>
+          <span>剩余客观 ${remObj} 题${HAS_SUBJ?` · 主观 ${remSubj} 题`:''} · 建议每日 ${sug} 题</span>
+        </div>
+        <button class="chip on" id="btnApplyGoal" data-sug="${sug}">设为目标</button>
+      </div>`;
+    }
+    return `<div class="exam-cd">
+      <div class="cd-days"><b>${days===0?'今天':'已过'}</b><span>${days===0?'加油':''}</span></div>
+      <div class="cd-info">
+        <b>${days===0?'就是今天，沉着发挥！':'考试日期（'+esc(dStr)+'）已过'}</b>
+        <span>${days===0?'祝你考试顺利，超常发挥':'可前往「我的 → 学习」更新日期'}</span>
+      </div>
+    </div>`;
+  };
+
+  // 全真模拟卷弹窗与组卷（B型题按组整组抽取）
+  window._qpOpenMockDialog = function(){
+    const total = BANK.sets.reduce((a,s)=>a+s.questions.length, 0);
+    const opts = total > 500 ? [50, 100, 165, 200] : [50, 100, 150].filter(n => n < total).concat([total]);
+    const uniqOpts = [...new Set(opts)].slice(0, 4);
+    let cnt = uniqOpts.includes(100) ? 100 : uniqOpts[0];
+    let mins = cnt <= 50 ? 45 : (cnt <= 100 ? 90 : 120);
+    function paint(){
+      openSheet(`<div class="sheet-h"><h3>跨单元全真模拟卷</h3><button class="icon-btn" id="shClose">✕</button></div>
+        <div style="padding:14px 16px 22px">
+          <div class="dlg-lbl" style="margin-bottom:6px">① 抽题数量（按题型比例跨单元随机组卷）</div>
+          <div class="chips" style="padding:0 0 12px">${uniqOpts.map(n=>`<button class="chip ${cnt===n?'on':''}" data-mc="${n}">${n===total?'全部 '+n+' 题':n+' 题'}</button>`).join('')}</div>
+          <div class="dlg-lbl" style="margin-bottom:6px">② 考试时长</div>
+          <div class="chips" style="padding:0 0 16px">${[30,45,60,90,120].map(m=>`<button class="chip ${mins===m?'on':''}" data-mm="${m}">${m} 分钟</button>`).join('')}</div>
+          <button class="btn primary" id="btnStartMock" style="width:100%;height:50px">开始模拟考试（${cnt} 题 / ${mins} 分钟）</button>
+          <div class="hint" style="padding-bottom:0">模拟卷使用独立成绩快照，不覆盖平时练习进度。${HAS_BGROUP?'B型题按配伍组整组抽取，不拆散。':''}</div>
+        </div>`, ()=>{
+          document.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{ cnt=+b.dataset.mc; mins=cnt<=50?45:(cnt<=100?90:120); paint(); });
+          document.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{ mins=+b.dataset.mm; paint(); });
+          $('#btnStartMock').onclick=()=>{ closeSheet(); window._qpStartMock(cnt, mins); };
+        });
+    }
+    paint();
+  };
+
+  window._qpStartMock = function(cnt, mins){
+    const all = [];
+    const needSynthN = (typeof QOWNER === 'undefined');
+    BANK.sets.forEach(s => s.questions.forEach(q => all.push(Object.assign({}, q, {_origSid: s.id, _origN: q.n, _uid: s.id + ':' + q.n}))));
+    const total = all.length;
+    const targetN = Math.min(cnt, total);
+    let picked = [];
+    if(targetN >= total){
+      picked = shuffle(all.slice());
+    } else {
+      const byT = {single:[], btype:[], judge:[], multi:[]};
+      all.forEach(q => (byT[q.type] = byT[q.type] || []).push(q));
+      const bGroups = {};
+      byT.btype.forEach(q => { const k = q.bg || ('_'+q._uid); (bGroups[k] = bGroups[k] || []).push(q); });
+      const bList = shuffle(Object.keys(bGroups)).map(k => bGroups[k]);
+      const bQuota = Math.round(targetN * (byT.btype.length / total));
+      const chosenB = [];
+      for(const grp of bList){
+        if(chosenB.length + grp.length <= bQuota + 2 && chosenB.length < bQuota) chosenB.push(...grp);
+      }
+      picked.push(...chosenB);
+      const restTypes = ['multi', 'judge', 'single'].filter(t => byT[t].length);
+      let rem = targetN - picked.length;
+      restTypes.forEach((t, idx)=>{
+        const share = idx === restTypes.length - 1
+          ? rem
+          : Math.min(byT[t].length, Math.max(byT[t].length ? 1 : 0, Math.round(targetN * (byT[t].length / total))));
+        const take = shuffle(byT[t].slice()).slice(0, Math.max(0, Math.min(rem, share)));
+        picked.push(...take);
+        rem = targetN - picked.length;
+      });
+      if(picked.length < targetN){
+        const used = new Set(picked.map(q=>q._uid));
+        const left = shuffle(all.filter(q=>!used.has(q._uid)));
+        picked.push(...left.slice(0, targetN - picked.length));
+      }
+      const order = {judge:0, single:1, btype:2, multi:3};
+      const nonB = picked.filter(q=>q.type!=='btype').sort((a,b)=>(order[a.type]-order[b.type]) || (Math.random()-0.5));
+      const keptB = picked.filter(q=>q.type==='btype').sort((a,b)=>String(a.bg||'').localeCompare(String(b.bg||'')) || a.n-b.n);
+      picked = [...nonB.filter(q=>q.type==='judge'), ...nonB.filter(q=>q.type==='single'), ...keptB, ...nonB.filter(q=>q.type==='multi')];
+    }
+    if(needSynthN){
+      picked = picked.map((q, idx)=>Object.assign({}, q, {n: idx + 1}));
+    }
+    const mockSet = {id:'__mock', paper:'全真模拟卷', subject:'随机 '+picked.length+' 题 · '+mins+' 分钟', questions:picked, virtual:1};
+    window._qpMockSet = mockSet;
+    if(typeof VSET_TMP !== 'undefined') VSET_TMP = mockSet;
+    window._qpOptMaps = {};
+    startSession('__mock', 'exam', picked, 0, {keep:true, title:'全真模拟卷 · '+picked.length+' 题'});
+    S.deadline = Date.now() + mins * 60 * 1000;
+    if(typeof renderQuiz === 'function') renderQuiz();
+  };
+
+  // B型题同组对照弹层
+  window._qpOpenBGroup = function(bg){
+    if(!bg || !HAS_BGROUP) return;
+    const grp = [];
+    BANK.sets.forEach(s => s.questions.forEach(q => { if(q.bg === bg) grp.push({s, q}); }));
+    if(!grp.length) return;
+    const sharedOpts = Object.values(grp[0].q.options || {});
+    const curN = (S.list && S.list[S.pos]) ? S.list[S.pos].n : -1;
+    let showAns = false;
+    function paint(){
+      openSheet(`<div class="sheet-h"><h3>配伍组 ${esc(bg)} · 同组对照（${grp.length} 题）</h3><button class="icon-btn" id="shClose">✕</button></div>
+        <div style="padding:12px 16px 24px;overflow:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch">
+          <div style="font-size:12px;color:var(--sub);margin-bottom:4px">本组共享 5 个备选选项：</div>
+          <div class="bg-opts">${sharedOpts.map((v,i)=>`<span>${esc(v)}</span>`).join('')}</div>
+          <div style="margin-top:12px;display:flex;align-items:center;gap:8px">
+            <button class="chip ${showAns?'on':''}" id="bgToggleAns">${showAns?'隐藏答案与解析':'显示全部答案与解析'}</button>
+            <span style="font-size:11.5px;color:var(--muted);margin-left:auto">点题干可直接跳转</span>
+          </div>
+          ${grp.map(({s,q})=>`<div class="bg-card ${q.n===curN?'cur':''}" data-bg-jump="${q.n}" style="cursor:pointer">
+            <div class="bgh"><b>第 ${q.n} 题</b><span>· ${esc(s.subject.split(' · ')[0])}</span>${q.n===curN?'<span style="margin-left:auto;color:var(--primary);font-weight:700">当前题</span>':''}</div>
+            <div class="bgs">${esc(q.stem)}</div>
+            ${showAns?`<div style="margin-top:6px;font-size:13px;color:var(--green);font-weight:700">答案：${esc(q.options[q.answer] || q.answer)}（原选项 ${esc(q.answer)}）</div>${q.explanation?`<div style="margin-top:3px;font-size:12.5px;color:var(--sub)">${esc(q.explanation)}</div>`:''}`:''}
+          </div>`).join('')}
+        </div>`, ()=>{
+          $('#bgToggleAns').onclick=()=>{ showAns=!showAns; paint(); };
+          document.querySelectorAll('[data-bg-jump]').forEach(el=>el.onclick=()=>{
+            const n = +el.dataset.bgJump;
+            const idx = (S.list||[]).findIndex(x=>x.n===n);
+            closeSheet();
+            if(idx >= 0){ S.pos = idx; save(); renderQuiz(); }
+            else {
+              const owner = grp.find(x=>x.q.n===n);
+              if(owner) startSession(owner.s.id, 'practice', grp.map(x=>x.q), grp.findIndex(x=>x.q.n===n), {keep:true, title:'配伍组 '+bg});
+            }
+          });
+        });
+    }
+    paint();
+  };
+
+  // 主观题笔记弹层
+  window._qpOpenSubjNote = function(n, onSaved){
+    ensureStore();
+    const cur = store.subjNotes[n] || '';
+    openSheet(`<div class="sheet-h"><h3>主观题笔记 · 第 ${n} 题</h3><button class="icon-btn" id="shClose">✕</button></div>
+      <div style="padding:14px 16px 22px">
+        <textarea class="qp-ta" id="qpSubjTa" placeholder="写下你的记忆口诀、采分关键词或易漏点…">${esc(cur)}</textarea>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn" id="qpSubjDel" style="color:var(--red)">清空</button>
+          <button class="btn primary" id="qpSubjSave" style="flex:1">保存笔记</button>
+        </div>
+      </div>`, ()=>{
+        $('#qpSubjSave').onclick=()=>{
+          const v = $('#qpSubjTa').value.trim();
+          if(v) store.subjNotes[n] = v; else delete store.subjNotes[n];
+          if(typeof stamp === 'function') stamp('snote', String(n));
+          save(); closeSheet(); toast(v?'笔记已保存':'笔记已清空');
+          if(onSaved) onSaved();
+        };
+        $('#qpSubjDel').onclick=()=>{
+          delete store.subjNotes[n];
+          if(typeof stamp === 'function') stamp('snote', String(n));
+          save(); closeSheet(); toast('笔记已清空');
+          if(onSaved) onSaved();
+        };
+      });
+  };
+
+  // 主观题语音朗读（纯浏览器 speechSynthesis，分句防截断）
+  window._qpToggleTts = function(text){
+    if(!('speechSynthesis' in window)){ toast('当前浏览器不支持语音朗读'); return; }
+    if(window._qpTtsSpeaking){ stopTts(); return; }
+    const clean = String(text || '').replace(/【[^】]*】/g, ' ').replace(/\s+/g, ' ').trim();
+    if(!clean){ toast('没有可朗读的内容'); return; }
+    // 按标点切成 <= 160 字小段，兼容 iOS/Android 长文不中断
+    const parts = clean.split(/(?<=[。！？；\n])/).map(s=>s.trim()).filter(Boolean);
+    const chunks = [];
+    let buf = '';
+    for(const pt of parts){
+      if((buf + pt).length <= 160) buf += pt;
+      else { if(buf) chunks.push(buf); buf = pt; }
+    }
+    if(buf) chunks.push(buf);
+    window.speechSynthesis.cancel();
+    window._qpTtsSpeaking = true;
+    const btn = $('#btnTts');
+    if(btn) btn.textContent = '⏹ 停止';
+    const rate = +(store.settings.ttsRate || 1);
+    let i = 0;
+    function next(){
+      if(!window._qpTtsSpeaking || i >= chunks.length){ stopTts(); return; }
+      const u = new SpeechSynthesisUtterance(chunks[i++]);
+      u.lang = 'zh-CN'; u.rate = rate;
+      u.onend = next;
+      u.onerror = () => stopTts();
+      try{ window.speechSynthesis.speak(u); }catch(e){ stopTts(); }
+    }
+    next();
+  };
+
+  // 打印 / 存 PDF 错题背诵单
+  window._qpOpenPrintSheet = function(){
+    const scopes = [
+      {id:'wrong', name:'待消除错题'},
+      {id:'errs', name:'累积错题'},
+      {id:'marks', name:'收藏题目'},
+    ];
+    if(HAS_SUBJ){
+      scopes.push({id:'subjTodo', name:'未掌握主观题'});
+      scopes.push({id:'subjFav', name:'收藏主观题'});
+    }
+    let scope = 'wrong', withAns = true;
+    function paint(){
+      openSheet(`<div class="sheet-h"><h3>打印 / 导出 PDF 背诵单</h3><button class="icon-btn" id="shClose">✕</button></div>
+        <div style="padding:14px 16px 22px">
+          <div class="dlg-lbl" style="margin-bottom:6px">① 选择导出内容</div>
+          <div class="chips" style="padding:0 0 12px">${scopes.map(s=>`<button class="chip ${scope===s.id?'on':''}" data-ps="${s.id}">${s.name}</button>`).join('')}</div>
+          <div class="dlg-lbl" style="margin-bottom:6px">② 版式</div>
+          <div class="chips" style="padding:0 0 16px">
+            <button class="chip ${withAns?'on':''}" data-pa="1">含答案与解析（背诵单）</button>
+            <button class="chip ${!withAns?'on':''}" data-pa="0">留空练习卷（答案附末尾）</button>
+          </div>
+          <button class="btn primary" id="btnDoPrint" style="width:100%;height:48px">打开打印 / 另存为 PDF</button>
+          <div class="hint" style="padding-bottom:0">系统打印界面选择「另存为 PDF」即可生成干净排版的 PDF 文件。</div>
+        </div>`, ()=>{
+          document.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{ scope=b.dataset.ps; paint(); });
+          document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{ withAns=b.dataset.pa==='1'; paint(); });
+          $('#btnDoPrint').onclick=()=>{ closeSheet(); window._qpRunPrint(scope, withAns); };
+        });
+    }
+    paint();
+  };
+
+  window._qpRunPrint = function(scope, withAns){
+    let pa = document.getElementById('printArea');
+    if(!pa){ pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
+    const title = document.title || '刷题背诵单';
+    const nowStr = new Date().toLocaleDateString('zh-CN');
+    let body = '', keys = [];
+    if(scope === 'subjTodo' || scope === 'subjFav'){
+      ensureStore();
+      const sm = subjStore();
+      const list = SUBJECTIVE.filter(x => scope === 'subjTodo' ? !(sm[x.n]&&sm[x.n].done) : !!store.subjMarks[x.n]);
+      if(!list.length){ toast('该范围内暂无题目'); return; }
+      body = `<h1>${esc(title)} · ${scope==='subjTodo'?'未掌握主观题':'收藏主观题'}</h1><div class="pm">${nowStr} · 共 ${list.length} 题</div>`;
+      body += list.map((x,i)=>{
+        const nt = store.subjNotes[x.n] || '';
+        return `<div class="pq"><div class="pq-t">${i+1}. [第 ${subjNo(x)} 题 · ${x.p} 分] ${esc(x.s)}</div>
+          ${withAns?`<div class="pq-e">${esc(String(x.a||'')).replace(/\n/g,'<br>')}</div>`:'<div style="height:28mm"></div>'}
+          ${nt?`<div class="pq-e"><b>笔记：</b>${esc(nt)}</div>`:''}</div>`;
+      }).join('');
+    } else {
+      const items = [];
+      BANK.sets.forEach(s=>{
+        const map = scope==='wrong' ? (store.wrong[s.id]||{}) : (scope==='errs' ? (store.errs[s.id]||{}) : (store.marks[s.id]||{}));
+        Object.keys(map).sort((a,b)=>a-b).forEach(n=>{
+          const q = s.questions.find(x=>String(x.n)===String(n));
+          if(q) items.push({s, q, c: map[n]});
+        });
+      });
+      if(!items.length){ toast('该范围内暂无题目'); return; }
+      const label = scope==='wrong'?'待消除错题':(scope==='errs'?'累积错题':'收藏题目');
+      body = `<h1>${esc(title)} · ${label}</h1><div class="pm">${nowStr} · 共 ${items.length} 题</div>`;
+      body += items.map(({s,q,c},i)=>{
+        keys.push(`${i+1}. ${q.answer}`);
+        const optHtml = q.type==='judge' ? '' : `<div class="pq-o">${Object.keys(q.options).map(k=>`<div>${k}. ${esc(q.options[k])}</div>`).join('')}</div>`;
+        const nt = (typeof noteOf === 'function') ? noteOf(s.id, q.n) : '';
+        return `<div class="pq"><div class="pq-t">${i+1}. [${TYPENAME[q.type]} · 原题 ${q.n}${scope==='errs'&&c>1?` · 错${c}次`:''}] ${esc(q.stem)}</div>
+          ${optHtml}
+          ${withAns?`<div class="pq-a">答案：${esc(q.answer)}</div>${q.explanation?`<div class="pq-e">解析：${esc(q.explanation)}</div>`:''}`:''}
+          ${nt?`<div class="pq-e"><b>笔记：</b>${esc(nt)}</div>`:''}</div>`;
+      }).join('');
+      if(!withAns && keys.length){
+        body += `<div class="pq-key"><h2>参考答案</h2><div class="pq-key-grid">${keys.map(k=>`<div>${esc(k)}</div>`).join('')}</div></div>`;
+      }
+    }
+    pa.innerHTML = body;
+    setTimeout(()=>{ try{ window.print(); }catch(e){ toast('当前环境不支持打印'); } }, 80);
+  };
+
+  // 口令 / 剪贴板快速同步（支持 gzip 压缩 QZG1: 与纯 Base64URL QZS1:）
+  function bytesToB64Url(bytes){
+    let bin = '';
+    const chunk = 0x8000;
+    for(let i = 0; i < bytes.length; i += chunk){
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function b64UrlToBytes(str){
+    const s = str.replace(/-/g,'+').replace(/_/g,'/');
+    const pad = s.length % 4 ? '='.repeat(4 - s.length % 4) : '';
+    const bin = atob(s + pad);
+    const out = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function encodeSyncCode(obj){
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    if(typeof CompressionStream === 'function'){
+      try{
+        const cs = new CompressionStream('gzip');
+        const w = cs.writable.getWriter();
+        w.write(raw); w.close();
+        const buf = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        return 'QZG1:' + bytesToB64Url(buf);
+      }catch(e){}
+    }
+    return 'QZS1:' + bytesToB64Url(raw);
+  }
+  async function decodeSyncCode(code){
+    const t = String(code || '').trim();
+    if(!t) throw new Error('请输入进度码');
+    if(t.startsWith('QZG1:')){
+      if(typeof DecompressionStream !== 'function') throw new Error('当前浏览器不支持解压 QZG1 进度码，请升级或改用 JSON 文件');
+      const bytes = b64UrlToBytes(t.slice(5));
+      const ds = new DecompressionStream('gzip');
+      const w = ds.writable.getWriter();
+      w.write(bytes); w.close();
+      const jsonStr = await new Response(ds.readable).text();
+      return JSON.parse(jsonStr);
+    }
+    if(t.startsWith('QZS1:')){
+      const bytes = b64UrlToBytes(t.slice(5));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+    return JSON.parse(t);
+  }
+  window._qpEncodeSync = encodeSyncCode;
+  window._qpDecodeSync = decodeSyncCode;
+
+  window._qpCopySync = async function(){
+    const payload = {app: LSKEY, v: store.v || 3, t: Date.now(), store: store};
+    let code = '';
+    try{ code = await encodeSyncCode(payload); }catch(e){ toast('生成进度码失败'); return; }
+    let copied = false;
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(code);
+        copied = true;
+      }
+    }catch(e){}
+    if(copied){
+      toast('已复制进度码（' + code.length + ' 字符）');
+    } else {
+      openSheet(`<div class="sheet-h"><h3>复制进度码</h3><button class="icon-btn" id="shClose">✕</button></div>
+        <div style="padding:14px 16px 22px">
+          <textarea class="qp-ta" id="qpOutTa" readonly>${esc(code)}</textarea>
+          <button class="btn primary" id="qpOutSel" style="width:100%;margin-top:12px">全选并复制</button>
+        </div>`, ()=>{
+          $('#qpOutSel').onclick=()=>{ const el=$('#qpOutTa'); el.select(); try{ document.execCommand('copy'); toast('已复制'); }catch(e){ toast('请长按文本框手动复制'); } };
+        });
+    }
+  };
+
+  window._qpOpenPasteSync = function(){
+    openSheet(`<div class="sheet-h"><h3>粘贴进度码导入</h3><button class="icon-btn" id="shClose">✕</button></div>
+      <div style="padding:14px 16px 22px">
+        <div style="font-size:12.5px;color:var(--sub);margin-bottom:8px">把另一台设备生成的进度码（以 QZG1: / QZS1: 开头）粘贴到这里，自动与本机合并。</div>
+        <textarea class="qp-ta" id="qpInTa" placeholder="在此粘贴进度码…"></textarea>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn" id="qpReadClip">读取剪贴板</button>
+          <button class="btn primary" id="qpDoImp" style="flex:1">解析并合并</button>
+        </div>
+      </div>`, ()=>{
+        $('#qpReadClip').onclick=async ()=>{
+          try{
+            const txt = await navigator.clipboard.readText();
+            $('#qpInTa').value = txt || '';
+            toast(txt?'已读取剪贴板':'剪贴板为空');
+          }catch(e){ toast('请长按输入框手动粘贴'); }
+        };
+        $('#qpDoImp').onclick=async ()=>{
+          const raw = $('#qpInTa').value.trim();
+          let obj = null;
+          try{ obj = await decodeSyncCode(raw); }catch(e){ toast('进度码无效：' + (e.message||'格式错误')); return; }
+          if(obj && obj.app && obj.app !== LSKEY){
+            if(!confirm('该进度码来自「'+obj.app+'」，与当前站点不同，仍要导入吗？')) return;
+          }
+          const inc = (obj && obj.store) ? obj.store : obj;
+          if(!inc || typeof inc !== 'object' || !inc.records){ toast('未识别到有效做题进度'); return; }
+          closeSheet();
+          if(HAS_MERGE){
+            _pShowPreview(inc, {t: (obj && obj.t) || 0, fileName: '剪贴板进度码'});
+          } else {
+            // daoyou 等无 _pShowPreview 的站点直接合并
+            if(!confirm('确定将进度码与本机记录合并吗？')) return;
+            ['records','wrong','errs','marks','wrongStreak'].forEach(k=>{
+              const src = inc[k] || {};
+              store[k] = store[k] || {};
+              Object.keys(src).forEach(sid=>{
+                store[k][sid] = Object.assign({}, src[sid], store[k][sid] || {});
+              });
+            });
+            store.daily = Object.assign({}, inc.daily || {}, store.daily || {});
+            store.last = Object.assign({}, inc.last || {}, store.last || {});
+            save(); applyTheme(); renderMe(); toast('进度合并成功');
+          }
+        };
+      });
+  };
+
+  // 注册 PWA Service Worker（仅 HTTPS / localhost 下启用，避免 file:// 报错）
+  if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+    window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+  }
+})();
+
 renderHome();
 </script>
 <script>
