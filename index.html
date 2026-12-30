@@ -475,6 +475,25 @@ body{overflow-x:clip}
   #printArea .pq-key h2{font-size:13pt;margin:0 0 6pt}
   #printArea .pq-key-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4pt 10pt;font-size:9.5pt}
 }
+
+/* ===== 按块清除 / 重刷 ===== */
+.blk-clear-btn{height:40px;width:100%;border-radius:12px;border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));
+  background:var(--red-soft);color:var(--red);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.blk-clear-btn:active{transform:scale(.99)}
+.blk-clear-btn:disabled{opacity:.45;cursor:default;background:var(--card2);color:var(--sub);border-color:var(--line)}
+.qp-chk{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);font-size:13px;line-height:1.45;cursor:pointer;margin-top:8px}
+.qp-chk input{margin-top:3px;width:16px;height:16px;flex:0 0 16px;accent-color:var(--primary)}
+.qp-danger-btn{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+.clr-sec-h{font-size:12px;font-weight:800;color:var(--sub);margin:14px 0 6px;padding:0 2px;display:flex;align-items:center;gap:6px}
+.clr-sec-h:first-child{margin-top:2px}
+.clr-list-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin-bottom:7px}
+.clr-list-row .cl-m{flex:1;min-width:0}
+.clr-list-row .cl-t{font-size:13.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clr-list-row .cl-s{font-size:11.5px;color:var(--sub);margin-top:2px}
+.clr-list-row .cl-b{flex:0 0 auto;height:30px;padding:0 11px;border-radius:9px;font-size:12px;font-weight:700;
+  border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));background:var(--red-soft);color:var(--red);cursor:pointer}
+.clr-list-row .cl-b:disabled{opacity:.42;background:var(--card2);color:var(--sub);border-color:var(--line);cursor:default}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -869,6 +888,7 @@ function modeDialog(id, typeKey, chapterKey){
         <button class="btn" style="height:50px" data-mode="recite">背题模式 · 直接看答案</button>
         <button class="btn" style="height:50px" data-mode="random">随机练习 · 乱序，只刷未做</button>
         <div class="hint">当前：${esc(cLabel)} · 共 ${list.length} 题 · 已做 ${answered} 题</div>
+        ${(()=>{const _cs=window._qpObjBlockStat(list.map(q=>({sid:QOWNER[q.n]||id,n:q.n})), cKey==='all'?id:cKey); return `<button type="button" class="blk-clear-btn" id="dlgClearVirt" ${_cs.any?'':'disabled'}>${_cs.any?'↺ 清除当前范围记录 · 从头重刷':'暂无可清除的作答记录'}</button>`;})()}
       </div>`, ()=>{
         document.querySelectorAll('[data-dlg-ch]').forEach(b=>b.onclick=()=>modeDialog(id, '', b.dataset.dlgCh));
         document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
@@ -876,6 +896,7 @@ function modeDialog(id, typeKey, chapterKey){
           if(cKey==='all') startSession(id, b.dataset.mode);
           else startFilteredQuiz(id, b.dataset.mode, list, title);
         });
+        const _cv=$('#dlgClearVirt'); if(_cv) _cv.onclick=()=>window._qpClearObjBlock({title:typeName+' · '+cLabel, items:list.map(q=>({sid:QOWNER[q.n]||id, n:q.n})), fullSetId:cKey==='all'?id:cKey, onDone:()=>{ if(S.view==='tab'&&S.tab==='home') renderHome(); modeDialog(id,'',cKey); }, onCancel:()=>modeDialog(id,'',cKey)});
       });
     return;
   }
@@ -915,6 +936,7 @@ function modeDialog(id, typeKey, chapterKey){
       <div class="dlg-msg">主观题不自动判分：进入后可对照教材官方参考答案与详细解析，并逐题标记「已掌握」。</div>
       <button class="btn primary" id="dlgOpenSubj" style="height:50px">查看 ${esc(chShort)} · ${esc(tMeta.name)}（${tMeta.count} 题）</button>
       <div class="hint">按章节筛选主观题，逐题查看参考答案</div>
+      ${(()=>{const _ids=subs.filter(x=>subjType(x.n).key===tKey).map(x=>x.n); const _ss=window._qpSubjBlockStat(_ids); return `<button type="button" class="blk-clear-btn" id="dlgClearChapSubj" ${_ss.any?'':'disabled'}>${_ss.any?'↺ 重置本章'+esc(tMeta.name)+'进度（已掌握 '+_ss.doneCnt+' 题）':'暂无可重置的掌握记录'}</button>`;})()}
     </div>` : `<div style="padding:14px 16px 22px;display:flex;flex-direction:column;gap:10px">
       <div class="dlg-lbl">② 选择刷题方式</div>
       <button class="btn primary" style="height:50px" data-mode="practice">练习模式 · 选完即判题</button>
@@ -922,6 +944,7 @@ function modeDialog(id, typeKey, chapterKey){
       <button class="btn" style="height:50px" data-mode="recite">背题模式 · 直接看答案</button>
       <button class="btn" style="height:50px" data-mode="random">随机练习 · 乱序，只刷未做</button>
       <div class="hint">当前：${esc(tMeta.name)} · 共 ${objList.length} 题 · 已做 ${answered} 题</div>
+      ${(()=>{const _cs=window._qpObjBlockStat(objList.map(q=>({sid:id,n:q.n})), id); return `<button type="button" class="blk-clear-btn" id="dlgClearChap" ${_cs.any?'':'disabled'}>${_cs.any?'↺ 清除本块记录 · 从头重刷':'暂无可清除的作答记录'}</button>`;})()}
     </div>`}`, ()=>{
       document.querySelectorAll('[data-dlg-tp]').forEach(b=>b.onclick=()=>modeDialog(id, b.dataset.dlgTp, ''));
       const os=$('#dlgOpenSubj');
@@ -930,6 +953,8 @@ function modeDialog(id, typeKey, chapterKey){
         closeSheet();
         startFilteredQuiz(id, b.dataset.mode, objList, s.paper+' · '+chShort+' · '+tMeta.name);
       });
+      const _cc=$('#dlgClearChap'); if(_cc) _cc.onclick=()=>window._qpClearObjBlock({title:chShort+' · '+tMeta.name, items:objList.map(q=>({sid:id, n:q.n})), fullSetId:id, onDone:()=>{ if(S.view==='tab'&&S.tab==='home') renderHome(); modeDialog(id,tKey,''); }, onCancel:()=>modeDialog(id,tKey,'')});
+      const _ccs=$('#dlgClearChapSubj'); if(_ccs) _ccs.onclick=()=>window._qpClearSubjBlock({title:chShort+' · '+tMeta.name, ids:subs.filter(x=>subjType(x.n).key===tKey).map(x=>x.n), onDone:()=>{ if(S.view==='tab'&&S.tab==='home') renderHome(); modeDialog(id,tKey,''); }, onCancel:()=>modeDialog(id,tKey,'')});
     });
 }
 
@@ -1782,6 +1807,7 @@ function renderMe(){
       <div class="row" id="clearHist"><div class="l" style="color:var(--red)">清空练习记录</div><div class="r">›</div></div>
       <div class="row" id="clearWrong"><div class="l" style="color:var(--red)">清空待消除错题</div><div class="r">›</div></div>
       <div class="row" id="clearErrs"><div class="l" style="color:var(--red)">清空累积错题记录</div><div class="r">›</div></div>
+      <div class="row" id="qpClearByBlock"><div class="l">按块清除作答记录<div style="font-size:11.5px;color:var(--muted);margin-top:2px">单独清除某章 / 某题型 / 主观题，方便重刷</div></div><div class="r">管理 ›</div></div>
       <div class="row" id="clearAll"><div class="l" style="color:var(--red)">清空全部作答记录</div><div class="r">›</div></div>
     </div>
     <div class="hint">数据保存在本机浏览器；换设备或清理浏览器数据会丢失。</div>
@@ -1833,6 +1859,7 @@ function renderMe(){
   $('#clearErrs').onclick=()=>{
     if(confirm('确定清空累积错题记录（含做错次数）吗？')){ store.errs={}; save(); toast('已清空累积错题'); renderMe(); }
   };
+  const _cbb=$('#qpClearByBlock'); if(_cbb) _cbb.onclick=()=>window._qpOpenClearManager();
   $('#clearAll').onclick=()=>{
     if(confirm('确定清空全部作答记录、错题和收藏吗？此操作不可恢复。')){
       store=defaults(); save(); applyTheme(); toast('已清空'); renderHome();
@@ -1900,6 +1927,7 @@ function renderSubjective(type, chapter){
         <option value="weak" ${mk==='weak'?'selected':''}>只看忘了/模糊</option>
       </select>
       <button class="chip on" id="btnSubjRand" style="height:34px;padding:0 11px">🎲 随机抽背</button>
+      <button class="chip" id="btnSubjClear" style="height:34px;padding:0 10px;color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--line))">↺ 重置本块</button>
     </div>
     ${groups.map(g=>`<div class="subj-group">
       <div class="subj-group-h"><h3>${g.name}</h3><span>${g.count} 题 · 已掌握 ${g.done}</span></div>
@@ -1917,6 +1945,7 @@ function renderSubjective(type, chapter){
   const sel=$('#subjMastery');
   if(sel) sel.onchange=()=>{ S.subjMastery=sel.value; renderSubjective(tk, ck); };
   const _sr=$('#btnSubjRand'); if(_sr) _sr.onclick=()=>{ const flat=[].concat(...groups.map(g=>g.list)); if(!flat.length){ toast('当前筛选下没有题目'); return; } const todo=flat.filter(x=>!(m[x.n]&&m[x.n].done)); const pool=shuffle((todo.length?todo:flat).slice()); openSubjective(pool[0].n, pool.map(x=>x.n)); };
+  const _sc=$('#btnSubjClear'); if(_sc) _sc.onclick=()=>{ const ids=[].concat(...groups.map(g=>g.list.map(x=>x.n))); const tName=(tk==='all'?'全部题型':((SUBJ_TYPES.find(t=>t.key===tk)||{}).name||tk)); const cName=(ck==='all'?'':(' · '+((typeof curChap!=='undefined'&&curChap)?(curChap.label||curChap.name||ck):ck))); window._qpClearSubjBlock({title:tName+cName, ids, onDone:()=>renderSubjective(tk,ck)}); };
   document.querySelectorAll('[data-subj]').forEach(el=>{
     const n=Number(el.dataset.subj);
     const g=groups.find(x=>x.list.some(y=>y.n===n));
@@ -2501,20 +2530,32 @@ function _pLww(aMap,bMap,aTimes,bTimes,baseA,baseB){
   return {vals:vals, times:times, st:st};
 }
 /* 做题记录：两边都做过同一题时按做的时间取较晚一次；一边已判分、一边还没确认时取已判分的 */
-function _pMergeRecs(a,b,baseA,baseB){
-  const out={}, st={add:0,upd:0,keep:0,del:0,winB:0,winA:0};
-  a=a||{}; b=b||{};
+function _pMergeRecs(a,b,baseA,baseB,delA,delB){
+  const out={}, delOut={}, st={add:0,upd:0,keep:0,del:0,winB:0,winA:0};
+  a=a||{}; b=b||{}; delA=delA||{}; delB=delB||{};
   const sids={}; Object.keys(a).forEach(s=>{ sids[s]=1; }); Object.keys(b).forEach(s=>{ sids[s]=1; });
+  Object.keys(delA).forEach(k=>{ const i=k.indexOf(':'); if(i>0) sids[k.slice(0,i)]=1; });
+  Object.keys(delB).forEach(k=>{ const i=k.indexOf(':'); if(i>0) sids[k.slice(0,i)]=1; });
   Object.keys(sids).forEach(sid=>{
     const ga=a[sid]||{}, gb=b[sid]||{}, ns={};
     Object.keys(ga).forEach(n=>{ ns[n]=1; }); Object.keys(gb).forEach(n=>{ ns[n]=1; });
     Object.keys(ns).forEach(n=>{
+      const dk=sid+':'+n;
       const A=ga[n], B=gb[n];
       if(A==null && B==null) return;
       const ta=(A && typeof A.t==='number' && A.t>0) ? A.t : baseA;
       const tb=(B && typeof B.t==='number' && B.t>0) ? B.t : baseB;
-      if(A==null){ const c=Object.assign({},B); c.t=tb; (out[sid]=out[sid]||{})[n]=c; st.add++; return; }
-      if(B==null){ const c=Object.assign({},A); c.t=ta; (out[sid]=out[sid]||{})[n]=c; st.keep++; return; }
+      const da=+delA[dk]||0, db=+delB[dk]||0;
+      const dm=Math.max(da,db);
+      if(dm>0) delOut[dk]=dm;
+      if(A==null){
+        if(da>tb){ st.del++; return; }
+        const c=Object.assign({},B); c.t=tb; (out[sid]=out[sid]||{})[n]=c; st.add++; return;
+      }
+      if(B==null){
+        if(db>ta){ st.del++; return; }
+        const c=Object.assign({},A); c.t=ta; (out[sid]=out[sid]||{})[n]=c; st.keep++; return;
+      }
       const ca=A.ok===true||A.ok===false, cb=B.ok===true||B.ok===false;
       let takeB;
       if(ca!==cb) takeB=cb; else takeB=tb>ta;
@@ -2522,7 +2563,9 @@ function _pMergeRecs(a,b,baseA,baseB){
       else { const c=Object.assign({},A); c.t=ta; (out[sid]=out[sid]||{})[n]=c; st.keep++; st.winA++; }
     });
   });
-  return {out:out, st:st};
+  Object.keys(delA).forEach(k=>{ if(!delOut[k]) delOut[k]=delA[k]; });
+  Object.keys(delB).forEach(k=>{ if((+delB[k]||0)>(+delOut[k]||0)) delOut[k]=delB[k]; });
+  return {out:out, delTimes:delOut, st:st};
 }
 function _pMerge(cur, inc, impT){
   const out=_pClone(cur);
@@ -2533,8 +2576,8 @@ function _pMerge(cur, inc, impT){
     Object.keys(t).forEach(k=>{ if(k.indexOf(pre)===0) delete t[k]; });
     Object.keys(times).forEach(k=>{ t[pre+k]=times[k]; });
   }
-  const rr=_pMergeRecs(cur.records, inc.records, baseA, baseB);
-  out.records=rr.out;
+  const rr=_pMergeRecs(cur.records, inc.records, baseA, baseB, _pTimes(cur,'rec'), _pTimes(inc,'rec'));
+  out.records=rr.out; putTimes('rec', rr.delTimes);
   const w=_pLww(_pFlat(cur.wrong), _pFlat(inc.wrong), _pTimes(cur,'wrong'), _pTimes(inc,'wrong'), baseA, baseB);
   out.wrong=_pUnflat(w.vals); putTimes('wrong', w.times);
   const e=_pLww(_pFlat(cur.errs), _pFlat(inc.errs), _pTimes(cur,'errs'), _pTimes(inc,'errs'), baseA, baseB);
@@ -3434,6 +3477,284 @@ document.addEventListener('click', e=>{
   if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
     window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
   }
+})();
+
+
+/* ---------- 按块单独清除 / 重刷（保留笔记、收藏、打卡统计） ---------- */
+(function initBlockClear(){
+  function hasOwn(o, k){ return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+
+  function objBlockStat(items, fullSetId){
+    let recCnt=0, gradedCnt=0, examCnt=0, wrongCnt=0, errCnt=0;
+    const seen=new Set();
+    items.forEach(it=>{
+      const key=it.sid+':'+it.n;
+      if(seen.has(key)) return;
+      seen.add(key);
+      const rc=(store.records&&store.records[it.sid])||{};
+      if(hasOwn(rc, it.n)){
+        recCnt++;
+        const x=rc[it.n];
+        if(x && x.ok!==null && x.ok!==undefined) gradedCnt++;
+      }
+      const ex=(store.exam&&store.exam[it.sid])||{};
+      if(hasOwn(ex, it.n)) examCnt++;
+      const wr=(store.wrong&&store.wrong[it.sid])||{};
+      if(hasOwn(wr, it.n)) wrongCnt++;
+      const er=(store.errs&&store.errs[it.sid])||{};
+      if(hasOwn(er, it.n)) errCnt++;
+    });
+    if(fullSetId && isVirtualSet(fullSetId) && store.exam && store.exam[fullSetId]){
+      examCnt += Object.keys(store.exam[fullSetId]).length;
+    }
+    let hasLast=false;
+    if(fullSetId && store.last && hasOwn(store.last, fullSetId)){
+      const s=getSet(fullSetId);
+      if(isVirtualSet(fullSetId) || (s && items.length===s.questions.length)){
+        hasLast=true;
+      } else if(s){
+        const cur=s.questions[store.last[fullSetId]];
+        if(cur && seen.has(fullSetId+':'+cur.n)) hasLast=true;
+      }
+    }
+    if(isVirtualSet(fullSetId) && store.last){
+      const sids=new Set(items.map(it=>it.sid));
+      sids.forEach(sid=>{
+        if(!hasOwn(store.last, sid)) return;
+        const cs=getSet(sid);
+        const cur=cs && cs.questions[store.last[sid]];
+        if(cur && seen.has(sid+':'+cur.n)) hasLast=true;
+      });
+    }
+    return {total:seen.size, recCnt, gradedCnt, examCnt, wrongCnt, errCnt, hasLast, any:(recCnt+examCnt+wrongCnt+errCnt>0 || hasLast)};
+  }
+  window._qpObjBlockStat = objBlockStat;
+
+  function subjBlockStat(ids){
+    const sm=subjStore();
+    const sr=store.subjReview||{};
+    let doneCnt=0, revCnt=0;
+    const uniq=[...new Set(ids)];
+    uniq.forEach(n=>{
+      if(sm[n] && sm[n].done) doneCnt++;
+      if(sr[n]) revCnt++;
+    });
+    return {total:uniq.length, doneCnt, revCnt, any:(doneCnt+revCnt>0)};
+  }
+  window._qpSubjBlockStat = subjBlockStat;
+
+  window._qpClearObjBlock = function(opts){
+    const title = opts.title || '当前题目块';
+    const items = opts.items || [];
+    const fullSetId = opts.fullSetId || '';
+    const onDone = opts.onDone;
+    const st = objBlockStat(items, fullSetId);
+    if(!st.any){ toast('这一块暂无可清除的作答记录'); return; }
+    openSheet(`<div class="sheet-h"><h3>清除「${esc(title)}」？</h3><button class="icon-btn" id="shClose">✕</button></div>
+      <div style="padding:14px 16px 22px">
+        <div style="font-size:13.5px;line-height:1.65;color:var(--text)">
+          本块共 <b>${st.total}</b> 题，将清除 <b>${st.recCnt}</b> 条作答记录${st.examCnt?`及 <b>${st.examCnt}</b> 条模拟考记录`:''}，并重置该块「继续上次」位置，方便从头重刷。
+        </div>
+        ${st.wrongCnt?`<label class="qp-chk"><input type="checkbox" id="clrOptWrong"><span>同时移出<b>待消除错题</b>（${st.wrongCnt} 题，连对计数一并清零）</span></label>`:''}
+        ${st.errCnt?`<label class="qp-chk"><input type="checkbox" id="clrOptErrs"><span>同时清除<b>累积错题次数</b>（${st.errCnt} 题）</span></label>`:''}
+        <div class="hint" style="padding:10px 0 0">笔记、收藏、每日打卡与历史成绩均会保留；清理结果会随时间戳参与跨设备合并。</div>
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button class="btn" id="clrCancel" style="flex:1;height:46px">取消</button>
+          <button class="btn qp-danger-btn" id="clrConfirm" style="flex:1.4;height:46px">确认清除</button>
+        </div>
+      </div>`, ()=>{
+        $('#clrCancel').onclick=()=>{ if(opts.onCancel) opts.onCancel(); else closeSheet(); };
+        $('#clrConfirm').onclick=()=>{
+          const delWrong = !!($('#clrOptWrong') && $('#clrOptWrong').checked);
+          const delErrs = !!($('#clrOptErrs') && $('#clrOptErrs').checked);
+          const now = Date.now();
+          const seen=new Set();
+          let clearedRec=0, clearedWrong=0, clearedErr=0, clearedExam=0;
+          const bySid={};
+          items.forEach(it=>{
+            const k=it.sid+':'+it.n;
+            if(seen.has(k)) return;
+            seen.add(k);
+            (bySid[it.sid]=bySid[it.sid]||new Set()).add(String(it.n));
+            if(store.records && store.records[it.sid] && hasOwn(store.records[it.sid], it.n)){
+              delete store.records[it.sid][it.n];
+              stamp('rec', k, now);
+              clearedRec++;
+              if(!Object.keys(store.records[it.sid]).length) delete store.records[it.sid];
+            }
+            if(store.exam && store.exam[it.sid] && hasOwn(store.exam[it.sid], it.n)){
+              delete store.exam[it.sid][it.n];
+              clearedExam++;
+              if(!Object.keys(store.exam[it.sid]).length) delete store.exam[it.sid];
+            }
+            if(delWrong){
+              if(store.wrong && store.wrong[it.sid] && hasOwn(store.wrong[it.sid], it.n)){
+                delete store.wrong[it.sid][it.n];
+                stamp('wrong', k, now);
+                clearedWrong++;
+                if(!Object.keys(store.wrong[it.sid]).length) delete store.wrong[it.sid];
+              }
+              if(store.wrongStreak && store.wrongStreak[it.sid] && hasOwn(store.wrongStreak[it.sid], it.n)){
+                delete store.wrongStreak[it.sid][it.n];
+                stamp('wstreak', k, now);
+                if(!Object.keys(store.wrongStreak[it.sid]).length) delete store.wrongStreak[it.sid];
+              }
+            }
+            if(delErrs){
+              if(store.errs && store.errs[it.sid] && hasOwn(store.errs[it.sid], it.n)){
+                delete store.errs[it.sid][it.n];
+                stamp('errs', k, now);
+                clearedErr++;
+                if(!Object.keys(store.errs[it.sid]).length) delete store.errs[it.sid];
+              }
+            }
+          });
+          if(fullSetId && isVirtualSet(fullSetId)){
+            if(store.exam && store.exam[fullSetId]){
+              clearedExam += Object.keys(store.exam[fullSetId]).length;
+              delete store.exam[fullSetId];
+            }
+            if(store.last && hasOwn(store.last, fullSetId)) delete store.last[fullSetId];
+          }
+          // 清理指向被删题目的「继续上次」索引
+          Object.keys(bySid).forEach(sid=>{
+            if(!store.last || !hasOwn(store.last, sid)) return;
+            const cs=getSet(sid);
+            if(!cs) return;
+            if(bySid[sid].size >= cs.questions.length){ delete store.last[sid]; return; }
+            const cur=cs.questions[store.last[sid]];
+            if(cur && bySid[sid].has(String(cur.n))) delete store.last[sid];
+          });
+          if(window._qpOptMaps) window._qpOptMaps={};
+          if(window._qpRevealedObj) window._qpRevealedObj={};
+          save();
+          closeSheet();
+          const parts=[];
+          if(clearedRec) parts.push('作答 '+clearedRec+' 题');
+          if(clearedExam) parts.push('模拟考 '+clearedExam+' 条');
+          if(clearedWrong) parts.push('待消除 '+clearedWrong+' 题');
+          if(clearedErr) parts.push('累积错题 '+clearedErr+' 题');
+          toast(parts.length ? '已清除'+parts.join('、')+'，可直接重刷' : '已重置本块进度');
+          if(onDone) onDone();
+        };
+      });
+  };
+
+  window._qpClearSubjBlock = function(opts){
+    const title = opts.title || '当前主观题块';
+    const ids = [...new Set(opts.ids || [])];
+    const onDone = opts.onDone;
+    const st = subjBlockStat(ids);
+    if(!st.any){ toast('这一块暂无掌握或复习记录'); return; }
+    openSheet(`<div class="sheet-h"><h3>重置「${esc(title)}」？</h3><button class="icon-btn" id="shClose">✕</button></div>
+      <div style="padding:14px 16px 22px">
+        <div style="font-size:13.5px;line-height:1.65;color:var(--text)">
+          本块共 <b>${st.total}</b> 道主观题，当前已掌握 <b>${st.doneCnt}</b> 题${st.revCnt?`、有复习状态 <b>${st.revCnt}</b> 题`:''}。
+        </div>
+        ${st.revCnt?`<label class="qp-chk"><input type="checkbox" id="clrOptSrev" checked><span>同时清除「忘了 / 模糊 / 记住」复习状态（${st.revCnt} 题）</span></label>`:''}
+        <div class="hint" style="padding:10px 0 0">主观题收藏与个人笔记会安全保留，不会删除。</div>
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button class="btn" id="clrCancel" style="flex:1;height:46px">取消</button>
+          <button class="btn qp-danger-btn" id="clrConfirm" style="flex:1.4;height:46px">确认重置</button>
+        </div>
+      </div>`, ()=>{
+        $('#clrCancel').onclick=()=>{ if(opts.onCancel) opts.onCancel(); else closeSheet(); };
+        $('#clrConfirm').onclick=()=>{
+          const delRev = !!($('#clrOptSrev') && $('#clrOptSrev').checked);
+          const now = Date.now();
+          const sm=subjStore();
+          let cDone=0, cRev=0;
+          ids.forEach(n=>{
+            if(hasOwn(sm, n)){ delete sm[n]; stamp('subj', String(n), now); cDone++; }
+            if(delRev && store.subjReview && hasOwn(store.subjReview, n)){
+              delete store.subjReview[n]; stamp('srev', String(n), now); cRev++;
+            }
+            if(window._qpRevealedSubj) delete window._qpRevealedSubj[n];
+          });
+          save();
+          closeSheet();
+          const parts=[];
+          if(cDone) parts.push('已掌握 '+cDone+' 题');
+          if(cRev) parts.push('复习状态 '+cRev+' 题');
+          toast(parts.length ? '已重置'+parts.join('、') : '已重置');
+          if(onDone) onDone();
+        };
+      });
+  };
+
+  window._qpOpenClearManager = function(onlyUsed){
+    const chRows = BANK.sets.map(s=>{
+      const items=s.questions.map(q=>({sid:s.id, n:q.n}));
+      const st=objBlockStat(items, s.id);
+      return {s, items, st};
+    });
+    const hasMany = chRows.length > 8;
+    const anyUsed = chRows.some(r=>r.st.any);
+    const filterUsed = (onlyUsed !== undefined) ? !!onlyUsed : (hasMany && anyUsed);
+    const shownCh = filterUsed ? chRows.filter(r=>r.st.any) : chRows;
+
+    const vRows = (typeof VSETS !== 'undefined' ? VSETS : []).map(v=>{
+      const items=v.questions.map(q=>({sid:QOWNER[q.n]||v.id, n:q.n}));
+      const st=objBlockStat(items, v.id);
+      return {v, items, st};
+    });
+
+    const hasSubj = typeof SUBJECTIVE !== 'undefined' && Array.isArray(SUBJECTIVE) && SUBJECTIVE.length > 0;
+    const sRows = hasSubj ? SUBJ_TYPES.map(t=>{
+      const ids=SUBJECTIVE.filter(x=>subjType(x.n).key===t.key).map(x=>x.n);
+      const st=subjBlockStat(ids);
+      return {t, ids, st};
+    }) : [];
+
+    openSheet(`<div class="sheet-h"><h3>按块清除作答记录</h3><button class="icon-btn" id="shClose">✕</button></div>
+      <div style="padding:10px 16px 24px;overflow:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch">
+        <div class="hint" style="padding:0 0 8px">点任意一块可单独清空记录并从头重刷；笔记、收藏与打卡统计均保留。</div>
+        ${hasMany?`<div class="chips" style="padding:0 0 8px">
+          <button class="chip ${filterUsed?'on':''}" id="cmOnlyUsed">只看有记录（${chRows.filter(r=>r.st.any).length}）</button>
+          <button class="chip ${!filterUsed?'on':''}" id="cmAll">全部章节（${chRows.length}）</button>
+        </div>`:''}
+        <div class="clr-sec-h">按章节 / 单元</div>
+        ${shownCh.length ? shownCh.map(({s,st})=>`<div class="clr-list-row">
+          <div class="cl-m">
+            <div class="cl-t">${esc(s.subject)}</div>
+            <div class="cl-s">已做 ${st.gradedCnt} / ${st.total} 题${st.examCnt?' · 模拟考 '+st.examCnt:''}${st.wrongCnt?' · 待消除 '+st.wrongCnt:''}${st.errCnt?' · 错题 '+st.errCnt:''}</div>
+          </div>
+          <button class="cl-b" data-cm-ch="${esc(s.id)}" ${st.any?'':'disabled'}>${st.any?'清除':'无记录'}</button>
+        </div>`).join('') : '<div class="hint" style="padding:10px 0">暂无有记录的章节，点「全部章节」可查看全部</div>'}
+        ${vRows.length?`<div class="clr-sec-h">按题型专项</div>
+        ${vRows.map(({v,st})=>`<div class="clr-list-row">
+          <div class="cl-m">
+            <div class="cl-t">${esc(v.subject.split(' · ')[0])}</div>
+            <div class="cl-s">已做 ${st.gradedCnt} / ${st.total} 题${st.wrongCnt?' · 待消除 '+st.wrongCnt:''}${st.errCnt?' · 错题 '+st.errCnt:''}</div>
+          </div>
+          <button class="cl-b" data-cm-v="${esc(v.id)}" ${st.any?'':'disabled'}>${st.any?'清除':'无记录'}</button>
+        </div>`).join('')}`:''}
+        ${sRows.length?`<div class="clr-sec-h">主观题（按题型）</div>
+        ${sRows.map(({t,st})=>`<div class="clr-list-row">
+          <div class="cl-m">
+            <div class="cl-t">${esc(t.name)}</div>
+            <div class="cl-s">已掌握 ${st.doneCnt} / ${st.total} 题${st.revCnt?' · 复习标记 '+st.revCnt:''}</div>
+          </div>
+          <button class="cl-b" data-cm-s="${esc(t.key)}" ${st.any?'':'disabled'}>${st.any?'重置':'无记录'}</button>
+        </div>`).join('')}`:''}
+      </div>`, ()=>{
+        const b1=$('#cmOnlyUsed'); if(b1) b1.onclick=()=>window._qpOpenClearManager(true);
+        const b2=$('#cmAll'); if(b2) b2.onclick=()=>window._qpOpenClearManager(false);
+        const refresh=()=>{ if(S.view==='tab' && S.tab==='me') renderMe(); window._qpOpenClearManager(filterUsed); };
+        document.querySelectorAll('[data-cm-ch]').forEach(b=>b.onclick=()=>{
+          const r=chRows.find(x=>x.s.id===b.dataset.cmCh);
+          if(r) window._qpClearObjBlock({title:r.s.subject, items:r.items, fullSetId:r.s.id, onDone:refresh, onCancel:()=>window._qpOpenClearManager(filterUsed)});
+        });
+        document.querySelectorAll('[data-cm-v]').forEach(b=>b.onclick=()=>{
+          const r=vRows.find(x=>x.v.id===b.dataset.cmV);
+          if(r) window._qpClearObjBlock({title:r.v.subject.split(' · ')[0]+'专项', items:r.items, fullSetId:r.v.id, onDone:refresh, onCancel:()=>window._qpOpenClearManager(filterUsed)});
+        });
+        document.querySelectorAll('[data-cm-s]').forEach(b=>b.onclick=()=>{
+          const r=sRows.find(x=>x.t.key===b.dataset.cmS);
+          if(r) window._qpClearSubjBlock({title:r.t.name, ids:r.ids, onDone:refresh, onCancel:()=>window._qpOpenClearManager(filterUsed)});
+        });
+      });
+  };
 })();
 
 renderHome();
